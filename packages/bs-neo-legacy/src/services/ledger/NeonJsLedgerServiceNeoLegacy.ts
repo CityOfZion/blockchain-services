@@ -124,9 +124,14 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
 
         const signature = this.#derSignatureToHex(response.toString('hex'))
         const witness = tx.Witness.fromSignature(signature, publicKey)
-        return witness.serialize()
-      } finally {
+
         this.emitter.emit('getSignatureEnd')
+
+        return witness.serialize()
+      } catch (error) {
+        this.emitter.emit('getSignatureEnd')
+
+        throw error
       }
     }
   }

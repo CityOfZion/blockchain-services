@@ -148,8 +148,12 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
           psbt.updateInput(index, { partialSig: [{ pubkey, signature }] })
         }
       })
-    } finally {
+
       this.emitter.emit('getSignatureEnd')
+    } catch (error) {
+      this.emitter.emit('getSignatureEnd')
+
+      throw error
     }
   }
 
@@ -179,12 +183,16 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
 
       bitcoinjsMessage.verify(messageBuffer, address, signature, undefined, isP2WPKHAddress)
 
+      this.emitter.emit('getSignatureEnd')
+
       return {
         signature: signature.toString('hex'),
         messageHash: messageHash.toString('hex'),
       }
-    } finally {
+    } catch (error) {
       this.emitter.emit('getSignatureEnd')
+
+      throw error
     }
   }
 }

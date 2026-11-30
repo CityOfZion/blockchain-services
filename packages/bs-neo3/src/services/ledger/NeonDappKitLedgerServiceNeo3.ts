@@ -97,11 +97,10 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
   getSigningCallback(transport: Transport, account: TBSAccount<TBSNeo3Name>): api.SigningFunction {
     return async (transaction, { witnessIndex, network }) => {
-      const isNeoN3App = await this.verifyAppName(transport)
-
-      if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_LEDGER_APP')
-
       try {
+        const isNeoN3App = await this.verifyAppName(transport)
+        if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_LEDGER_APP')
+
         this.emitter.emit('getSignatureStart')
 
         if (!account.bipPath) {
@@ -176,9 +175,12 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
           throw new BSError('Invalid signature returned from Ledger', 'INVALID_LEDGER_SIGNATURE')
         }
 
-        return this.#derSignatureToHex(response.toString('hex'))
-      } finally {
         this.emitter.emit('getSignatureEnd')
+
+        return this.#derSignatureToHex(response.toString('hex'))
+      } catch (error) {
+        this.emitter.emit('getSignatureEnd')
+        throw error
       }
     }
   }
