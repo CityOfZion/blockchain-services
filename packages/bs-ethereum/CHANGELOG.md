@@ -1,6 +1,11 @@
 # Change Log - @cityofzion/bs-ethereum
 
-This log was last generated on Wed, 11 Nov 2026 20:00:14 GMT and should not be manually modified.
+This log was last generated on Mon, 30 Nov 2026 15:25:08 GMT and should not be manually modified.
+
+## 3.1.25
+Mon, 30 Nov 2026 15:25:08 GMT
+
+_Version update only_
 
 ## 3.1.24
 Wed, 11 Nov 2026 20:00:14 GMT
