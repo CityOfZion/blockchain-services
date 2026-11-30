@@ -68,27 +68,33 @@ export class Web3LedgerServiceSolana implements ILedgerService<TBSSolanaName> {
     transaction: solanaKit.Transaction,
     account: TBSAccount<TBSSolanaName>
   ): Promise<solanaKit.Base64EncodedWireTransaction> {
-    if (!account.bipPath) {
-      throw new BSError('Account must have BIP path to sign with Ledger', 'BIP_PATH_NOT_FOUND')
+    try {
+      if (!account.bipPath) {
+        throw new BSError('Account must have BIP path to sign with Ledger', 'BIP_PATH_NOT_FOUND')
+      }
+
+      const ledgerApp = new LedgerSolanaApp(transport)
+
+      this.emitter?.emit('getSignatureStart')
+
+      const bipPath = BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath)
+      const { signature } = await ledgerApp.signTransaction(bipPath, Buffer.from(transaction.messageBytes))
+
+      this.emitter?.emit('getSignatureEnd')
+
+      const signedTransaction: solanaKit.Transaction = {
+        ...transaction,
+        signatures: {
+          ...transaction.signatures,
+          [account.address]: signature,
+        },
+      }
+
+      return solanaKit.getBase64EncodedWireTransaction(signedTransaction)
+    } catch (error) {
+      this.emitter?.emit('getSignatureEnd')
+
+      throw error
     }
-
-    const ledgerApp = new LedgerSolanaApp(transport)
-
-    this.emitter?.emit('getSignatureStart')
-
-    const bipPath = BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath)
-    const { signature } = await ledgerApp.signTransaction(bipPath, Buffer.from(transaction.messageBytes))
-
-    this.emitter?.emit('getSignatureEnd')
-
-    const signedTransaction: solanaKit.Transaction = {
-      ...transaction,
-      signatures: {
-        ...transaction.signatures,
-        [account.address]: signature,
-      },
-    }
-
-    return solanaKit.getBase64EncodedWireTransaction(signedTransaction)
   }
 }

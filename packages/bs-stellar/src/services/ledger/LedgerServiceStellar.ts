@@ -70,24 +70,29 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
     transaction: stellarSDK.Transaction,
     account: TBSAccount<TBSStellarName>
   ) {
-    if (!account.bipPath) {
-      throw new BSError('Account must have BIP path to sign with Ledger', 'INVALID_HARDWARE_ACCOUNT')
+    try {
+      if (!account.bipPath) {
+        throw new BSError('Account must have BIP path to sign with Ledger', 'INVALID_HARDWARE_ACCOUNT')
+      }
+
+      const ledgerApp = new LedgerStellarApp(transport)
+      const signatureBase = transaction.signatureBase()
+
+      this.emitter?.emit('getSignatureStart')
+
+      const { signature } = await ledgerApp.signTransaction(
+        BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath),
+        signatureBase
+      )
+
+      this.emitter?.emit('getSignatureEnd')
+
+      transaction.addSignature(account.address, signature.toString('base64'))
+
+      return transaction
+    } catch (error) {
+      this.emitter?.emit('getSignatureEnd')
+      throw error
     }
-
-    const ledgerApp = new LedgerStellarApp(transport)
-    const signatureBase = transaction.signatureBase()
-
-    this.emitter?.emit('getSignatureStart')
-
-    const { signature } = await ledgerApp.signTransaction(
-      BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath),
-      signatureBase
-    )
-
-    this.emitter?.emit('getSignatureEnd')
-
-    transaction.addSignature(account.address, signature.toString('base64'))
-
-    return transaction
   }
 }
