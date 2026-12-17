@@ -125,3 +125,7 @@ try {
 - **Language:** TypeScript 5.x (`strict: true`, `nodenext` modules, `ES2020` target)
 - **Tests:** Vitest (globals enabled, no imports needed)
 - **Linting:** ESLint 9 + typescript-eslint + Prettier
+
+## ClickUp Tasks
+
+Follow the `clickup-task` skill (`.claude/skills/clickup-task/SKILL.md`) when creating or editing ClickUp tasks.
