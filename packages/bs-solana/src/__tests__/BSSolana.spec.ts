@@ -364,8 +364,8 @@ describe('BSSolana', () => {
   it.skip('Should be able to calculate transfer fee for more than one intent using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSSolana(BSSolanaConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
 
     const fee = await service.calculateTransferFee({
       senderAccount,
@@ -389,8 +389,8 @@ describe('BSSolana', () => {
   it.skip('Should be able to transfer the native token using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSSolana(BSSolanaConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
     const amount = '0.1'
     const receiverAddress = receiverAccount.address
     const token = BSSolanaConstants.NATIVE_TOKEN
@@ -431,8 +431,8 @@ describe('BSSolana', () => {
   it.skip('Should be able to transfer a SPL token using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSSolana(BSSolanaConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
     const amount = '0.1'
     const receiverAddress = receiverAccount.address
 
@@ -472,8 +472,8 @@ describe('BSSolana', () => {
   it.skip('Should be able to transfer more than one intent using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSSolana(BSSolanaConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
     const amount = '0.1'
     const receiverAddress = receiverAccount.address
     const token = BSSolanaConstants.NATIVE_TOKEN

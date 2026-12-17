@@ -198,7 +198,7 @@ describe('BSEthereum', () => {
   it.skip('Should be able to transfer a native token with Ledger using Testnet', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSEthereum('ethereum', bsEthereum.network, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.00000001'
 
@@ -239,7 +239,7 @@ describe('BSEthereum', () => {
   it.skip('Should be able to transfer an ERC-20 token with Ledger using Testnet', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSEthereum('ethereum', bsEthereum.network, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.000001'
 

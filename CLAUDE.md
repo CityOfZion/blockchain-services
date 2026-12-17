@@ -77,7 +77,7 @@ interface IBlockchainService<N extends string, A extends string = string> {
 Services declare optional capabilities via extension interfaces:
 
 - `IBSWithEncryption<N>` — encryption/decryption
-- `IBSWithLedger<N>` — Ledger hardware wallet
+- `IBSWithHardwareWallet<N>` — hardware wallet
 - `IBSWithClaim<N>` — token claim (NEO-specific)
 - `IBSWithNft` — NFT data
 - `IBSWithExplorer` — block explorer URLs
@@ -88,7 +88,7 @@ Services declare optional capabilities via extension interfaces:
 
 | Type | Description |
 |---|---|
-| `TBSAccount<N>` | Account with key, address, BIP44 path, hardware flag |
+| `TBSAccount<N>` | Account with key, address, BIP44 path, hardware wallet flag (`isHardwareWallet`) |
 | `TBSToken` | Token metadata (symbol, name, hash, decimals) |
 | `TBSNetwork<A>` | Network config (id, name, url, type) |
 | `TTransaction<N>` | Transaction — default or UTXO view |

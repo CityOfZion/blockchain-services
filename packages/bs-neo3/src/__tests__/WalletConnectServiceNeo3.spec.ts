@@ -122,6 +122,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.invokeFunction.validate(validParams)
+
     expect(result).toBeDefined()
     expect(result.extraSystemFee).toBe(100)
     expect(result.signers[0].allowedContracts).toHaveLength(1)
@@ -151,6 +152,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.invokeFunction.validate(validParams)
+
     expect(result.invocations[0].args).toHaveLength(10)
   })
 
@@ -207,6 +209,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.testInvoke.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -323,6 +326,7 @@ describe('WalletConnectServiceNeo3', () => {
     })
 
     const verificationHex = Buffer.from(result.witnesses[0].verification, 'base64').toString('hex')
+
     expect(verificationHex).toContain(neonJsAccount.publicKey)
   })
 
@@ -373,12 +377,14 @@ describe('WalletConnectServiceNeo3', () => {
   it('Should be able to validate signMessage params', async () => {
     const validParams = { message: 'Hello, World!' }
     const result = await walletConnectService.handlers.signMessage.validate(validParams)
+
     expect(result).toEqual(validParams)
   })
 
   it('Should be able to validate signMessage params with version', async () => {
     const validParams = { message: 'Hello, World!', version: 2 as const }
     const result = await walletConnectService.handlers.signMessage.validate(validParams)
+
     expect(result).toEqual(validParams)
   })
 
@@ -448,6 +454,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.verifyMessage.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -459,6 +466,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.verifyMessage.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -471,6 +479,7 @@ describe('WalletConnectServiceNeo3', () => {
     }
 
     const result = await walletConnectService.handlers.verifyMessage.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -482,12 +491,14 @@ describe('WalletConnectServiceNeo3', () => {
   it('Should be able to validate encrypt params without public keys', async () => {
     const validParams = ['Hello, World!']
     const result = await walletConnectService.handlers.encrypt.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
   it('Should be able to validate encrypt params', async () => {
     const validParams = ['Hello, World!', ['031757edb62014dea30a0e3224c8581e4f74627e8c8632ce1ef1b36f5bb2b23936']]
     const result = await walletConnectService.handlers.encrypt.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -549,6 +560,7 @@ describe('WalletConnectServiceNeo3', () => {
     ]
 
     const result = await walletConnectService.handlers.decrypt.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -576,6 +588,7 @@ describe('WalletConnectServiceNeo3', () => {
     ]
 
     const result = await walletConnectService.handlers.decryptFromArray.validate(validParams)
+
     expect(result).toBeDefined()
   })
 
@@ -608,6 +621,7 @@ describe('WalletConnectServiceNeo3', () => {
   it('Should be able to validate traverseIterator params', async () => {
     const validParams = ['session-id', 'iterator-id', 10]
     const result = await walletConnectService.handlers.traverseIterator.validate(validParams)
+
     expect(result).toEqual(validParams)
   })
 
@@ -637,13 +651,13 @@ describe('WalletConnectServiceNeo3', () => {
       params: undefined,
     })
 
-    expect(result).toEqual({ isLedger: false })
+    expect(result).toEqual({ isHardwareWallet: false })
   })
 
-  it('Should return isLedger true for hardware account', async () => {
+  it('Should return isHardwareWallet true for hardware wallet account', async () => {
     const hardwareAccount: TBSAccount<TBSNeo3Name> = {
       ...account,
-      isHardware: true,
+      isHardwareWallet: true,
     }
 
     const result = await walletConnectService.handlers.getWalletInfo.process({
@@ -652,6 +666,6 @@ describe('WalletConnectServiceNeo3', () => {
       params: undefined,
     })
 
-    expect(result).toEqual({ isLedger: true })
+    expect(result).toEqual({ isHardwareWallet: true })
   })
 })

@@ -3,7 +3,7 @@ import {
   BSKeychainHelper,
   BSError,
   type TBSAccount,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type IBlockchainDataService,
   type IExchangeDataService,
   type IExplorerService,
@@ -18,7 +18,7 @@ import {
 } from '@cityofzion/blockchain-service'
 
 import { BSSolanaConstants } from './constants/BSSolanaConstants'
-import { Web3LedgerServiceSolana } from './services/ledger/Web3LedgerServiceSolana'
+import { Web3HardwareWalletServiceSolana } from './services/hardware-wallet/Web3HardwareWalletServiceSolana'
 import { RpcBDSSolana } from './services/blockchain-data/RpcBDSSolana'
 import { RpcNDSSolana } from './services/nft-data/RpcNDSSolana'
 import { SolScanESSolana } from './services/explorer/SolScanESSolana'
@@ -49,7 +49,7 @@ export class BSSolana implements IBSSolana {
   network!: TBSNetwork<TBSSolanaNetworkId>
   networkUrls!: string[]
 
-  ledgerService: Web3LedgerServiceSolana
+  hardwareWalletService: Web3HardwareWalletServiceSolana
   exchangeDataService!: IExchangeDataService
   blockchainDataService!: IBlockchainDataService<TBSSolanaName>
   nftDataService!: INftDataService
@@ -59,8 +59,11 @@ export class BSSolana implements IBSSolana {
 
   _solanaKitRpc!: solanaKit.Rpc<solanaKit.SolanaRpcApi>
 
-  constructor(network?: TBSNetwork<TBSSolanaNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSSolanaName>) {
-    this.ledgerService = new Web3LedgerServiceSolana(this, getLedgerTransport)
+  constructor(
+    network?: TBSNetwork<TBSSolanaNetworkId>,
+    getTransport?: THardwareWalletServiceGetTransport<TBSSolanaName>
+  ) {
+    this.hardwareWalletService = new Web3HardwareWalletServiceSolana(this, getTransport)
 
     this.setNetwork(network || this.defaultNetwork)
   }
@@ -69,18 +72,18 @@ export class BSSolana implements IBSSolana {
     transaction: solanaKit.Transaction,
     senderAccount: TBSAccount<TBSSolanaName>
   ): Promise<solanaKit.Base64EncodedWireTransaction> {
-    if (senderAccount.isHardware) {
-      if (!this.ledgerService.getLedgerTransport) {
-        throw new BSError('You must provide getLedgerTransport function to use Ledger', 'NO_GET_LEGER_TRANSPORT')
+    if (senderAccount.isHardwareWallet) {
+      if (!this.hardwareWalletService.getTransport) {
+        throw new BSError('You must provide getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
       }
 
       if (!senderAccount.bipPath) {
-        throw new BSError('Account must have BIP path to use Ledger', 'NO_BIP_PATH')
+        throw new BSError('Account must have BIP path to use hardware wallet', 'NO_BIP_PATH')
       }
 
-      const transport = await this.ledgerService.getLedgerTransport(senderAccount)
+      const transport = await this.hardwareWalletService.getTransport(senderAccount)
 
-      return await this.ledgerService.signTransaction(transport, transaction, senderAccount)
+      return await this.hardwareWalletService.signTransaction(transport, transaction, senderAccount)
     }
 
     const keypair = await solanaKit.createKeyPairFromBytes(solanaKit.getBase58Encoder().encode(senderAccount.key))

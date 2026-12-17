@@ -1,6 +1,6 @@
 import TransportNodeHid from '@ledgerhq/hw-transport-node-hid'
 import { Transaction, TransactionLike, verifyTypedData } from 'ethers'
-import { EthersLedgerServiceEthereum } from '../services/ledger/EthersLedgerServiceEthereum'
+import { EthersHardwareWalletServiceEthereum } from '../services/hardware-wallet/EthersHardwareWalletServiceEthereum'
 import Transport from '@ledgerhq/hw-transport'
 import { BSEthereum } from '../BSEthereum'
 import { BSEthereumConstants } from '../constants/BSEthereumConstants'
@@ -8,28 +8,28 @@ import { BSKeychainHelper } from '@cityofzion/blockchain-service'
 
 let bsEthereum: BSEthereum<'ethereum'>
 let transport: Transport
-let ledgerService: EthersLedgerServiceEthereum<'ethereum'>
+let hardwareWalletService: EthersHardwareWalletServiceEthereum<'ethereum'>
 
-describe.skip('EthersLedgerServiceEthereum', () => {
+describe.skip('EthersHardwareWalletServiceEthereum', () => {
   beforeAll(async () => {
     const network = BSEthereumConstants.NETWORKS_BY_EVM.ethereum.find(network => network.type === 'testnet')!
 
     bsEthereum = new BSEthereum('ethereum', network)
     transport = await TransportNodeHid.create()
-    ledgerService = new EthersLedgerServiceEthereum(bsEthereum, async () => transport)
+    hardwareWalletService = new EthersHardwareWalletServiceEthereum(bsEthereum, async () => transport)
   })
 
   it('Should be able to get address', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
-    const signer = ledgerService.getSigner(transport, account.bipPath!)
+    const account = await hardwareWalletService.getAccount(transport, 0)
+    const signer = hardwareWalletService.getSigner(transport, account.bipPath!)
     const address = await signer.getAddress()
 
     expect(address).toBeDefined()
   })
 
   it('Should be able to sign a message', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
-    const signer = ledgerService.getSigner(transport, account.bipPath!)
+    const account = await hardwareWalletService.getAccount(transport, 0)
+    const signer = hardwareWalletService.getSigner(transport, account.bipPath!)
     const message = 'Hello, World!'
     const signedMessage = await signer.signMessage(message)
 
@@ -37,8 +37,8 @@ describe.skip('EthersLedgerServiceEthereum', () => {
   })
 
   it('Should be able to sign a transaction', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
-    const signer = ledgerService.getSigner(transport, account.bipPath!)
+    const account = await hardwareWalletService.getAccount(transport, 0)
+    const signer = hardwareWalletService.getSigner(transport, account.bipPath!)
 
     const transactionRecord: TransactionLike = {
       to: '0xD833aBAa9fF467A1Ea1b999316F0b33117df08Fc',
@@ -59,8 +59,8 @@ describe.skip('EthersLedgerServiceEthereum', () => {
   })
 
   it('Should be able to sign a typed data', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
-    const signer = ledgerService.getSigner(transport, account.bipPath!)
+    const account = await hardwareWalletService.getAccount(transport, 0)
+    const signer = hardwareWalletService.getSigner(transport, account.bipPath!)
 
     const typedData = {
       types: {
@@ -118,7 +118,7 @@ describe.skip('EthersLedgerServiceEthereum', () => {
   })
 
   it('Should be able to get all accounts automatically', async () => {
-    const accounts = await ledgerService.getAccounts(transport)
+    const accounts = await hardwareWalletService.getAccounts(transport)
 
     expect(accounts.length).toBeGreaterThan(1)
     expect(accounts).toEqual(
@@ -134,9 +134,9 @@ describe.skip('EthersLedgerServiceEthereum', () => {
   })
 
   it('Should be able to get all accounts until index', async () => {
-    const firstAccount = await ledgerService.getAccount(transport, 0)
+    const firstAccount = await hardwareWalletService.getAccount(transport, 0)
 
-    const accounts = await ledgerService.getAccounts(transport, {
+    const accounts = await hardwareWalletService.getAccounts(transport, {
       ethereum: {
         [firstAccount.address]: 6,
       },
@@ -156,7 +156,7 @@ describe.skip('EthersLedgerServiceEthereum', () => {
   })
 
   it('Should be able to get account', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
+    const account = await hardwareWalletService.getAccount(transport, 0)
 
     expect(account).toEqual(
       expect.objectContaining({
