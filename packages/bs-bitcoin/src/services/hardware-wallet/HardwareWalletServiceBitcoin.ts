@@ -2,20 +2,20 @@ import {
   BSKeychainHelper,
   BSUtilsHelper,
   generateAccountForBlockchainService,
-  type ILedgerService,
+  type IHardwareWalletService,
   type TBSAccount,
-  type TGetLedgerTransport,
-  type TLedgerServiceEmitter,
+  type THardwareWalletServiceGetTransport,
+  type THardwareWalletServiceEmitter,
   type TUntilIndexRecord,
 } from '@cityofzion/blockchain-service'
 import BitcoinLedgerApp from '@ledgerhq/hw-app-btc'
 import type {
   IBSBitcoin,
   TBSBitcoinName,
-  TLedgerServiceBitcoinGetTransactionHexParams,
-  TLedgerServiceBitcoinSignMessageParams,
-  TLedgerServiceBitcoinSignMessageResponse,
-  TLedgerServiceBitcoinSignTransactionParams,
+  THardwareWalletServiceBitcoinGetTransactionHexParams,
+  THardwareWalletServiceBitcoinSignMessageParams,
+  THardwareWalletServiceBitcoinSignMessageResponse,
+  THardwareWalletServiceBitcoinSignTransactionParams,
 } from '../../types'
 import EventEmitter from 'events'
 import Transport from '@ledgerhq/hw-transport'
@@ -23,25 +23,28 @@ import type { Transaction } from '@ledgerhq/hw-app-btc/types'
 import * as bitcoinjs from 'bitcoinjs-lib'
 import * as bitcoinjsMessage from 'bitcoinjs-message'
 
-export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
+export class HardwareWalletServiceBitcoin implements IHardwareWalletService<TBSBitcoinName> {
   readonly #service: IBSBitcoin
-  readonly getLedgerTransport?: TGetLedgerTransport<TBSBitcoinName>
+  readonly getTransport?: THardwareWalletServiceGetTransport<TBSBitcoinName>
 
-  emitter: TLedgerServiceEmitter = new EventEmitter() as TLedgerServiceEmitter
+  emitter: THardwareWalletServiceEmitter = new EventEmitter() as THardwareWalletServiceEmitter
 
-  constructor(service: IBSBitcoin, getLedgerTransport?: TGetLedgerTransport<TBSBitcoinName>) {
+  constructor(service: IBSBitcoin, getTransport?: THardwareWalletServiceGetTransport<TBSBitcoinName>) {
     this.#service = service
-    this.getLedgerTransport = getLedgerTransport
+    this.getTransport = getTransport
   }
 
-  #getLedgerApp(transport: Transport) {
+  #getApp(transport: Transport) {
     return new BitcoinLedgerApp({
       transport,
       currency: this.#service.network.type === 'mainnet' ? 'bitcoin' : 'bitcoin_testnet',
     })
   }
 
-  async #getTransactionHex({ hash, nonWitnessUtxo }: TLedgerServiceBitcoinGetTransactionHexParams): Promise<string> {
+  async #getTransactionHex({
+    hash,
+    nonWitnessUtxo,
+  }: THardwareWalletServiceBitcoinGetTransactionHexParams): Promise<string> {
     if (nonWitnessUtxo) {
       return Buffer.from(nonWitnessUtxo).toString('hex')
     } else {
@@ -53,12 +56,12 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
   }
 
   async getAccount(transport: Transport, index: number): Promise<TBSAccount<TBSBitcoinName>> {
-    const ledgerApp = this.#getLedgerApp(transport)
+    const app = this.#getApp(transport)
     const bipPath = BSKeychainHelper.getBipPath(this.#service.bipDerivationPath, index)
     const bipPathWithoutMasterKey = BSKeychainHelper.removeMasterKeyFromBipPath(bipPath)
 
     const { bitcoinAddress } = await BSUtilsHelper.retry(
-      () => ledgerApp.getWalletPublicKey(bipPathWithoutMasterKey, { format: 'bech32' }),
+      () => app.getWalletPublicKey(bipPathWithoutMasterKey, { format: 'bech32' }),
       {
         retries: 10,
         delay: 500,
@@ -71,7 +74,7 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
       key: bitcoinAddress,
       type: 'publicKey',
       bipPath,
-      isHardware: true,
+      isHardwareWallet: true,
       blockchain: this.#service.name,
     }
   }
@@ -94,9 +97,9 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
     account,
     transport,
     signInputs,
-  }: TLedgerServiceBitcoinSignTransactionParams): Promise<void> {
+  }: THardwareWalletServiceBitcoinSignTransactionParams): Promise<void> {
     try {
-      const ledgerApp = this.#getLedgerApp(transport)
+      const app = this.#getApp(transport)
       const bipPathWithoutMasterKey = BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath!)
       const psbtInputs = psbt.data.inputs
       const inputs: [Transaction, number, null, null][] = []
@@ -108,7 +111,7 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
           const transactionInput = psbt.txInputs[inputIndex]
           const { nonWitnessUtxo } = psbtInputs[inputIndex]
           const transactionHex = await this.#getTransactionHex({ hash: transactionInput.hash, nonWitnessUtxo })
-          const splitTransaction = ledgerApp.splitTransaction(transactionHex, true)
+          const splitTransaction = app.splitTransaction(transactionHex, true)
 
           inputs.splice(index, 0, [splitTransaction, transactionInput.index, null, null])
         })
@@ -117,7 +120,7 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
           const transactionInput = psbt.txInputs[index]
           const { nonWitnessUtxo } = input
           const transactionHex = await this.#getTransactionHex({ hash: transactionInput.hash, nonWitnessUtxo })
-          const splitTransaction = ledgerApp.splitTransaction(transactionHex, true)
+          const splitTransaction = app.splitTransaction(transactionHex, true)
 
           inputs.splice(index, 0, [splitTransaction, transactionInput.index, null, null])
         })
@@ -126,12 +129,12 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
       await Promise.allSettled(promises)
 
       const transaction = bitcoinjs.Transaction.fromBuffer(psbt.data.globalMap.unsignedTx.toBuffer())
-      const splitTransaction = ledgerApp.splitTransaction(transaction.toHex(), true)
-      const outputScriptHex = ledgerApp.serializeTransactionOutputs(splitTransaction).toString('hex')
+      const splitTransaction = app.splitTransaction(transaction.toHex(), true)
+      const outputScriptHex = app.serializeTransactionOutputs(splitTransaction).toString('hex')
 
       this.emitter.emit('getSignatureStart')
 
-      const signedTransactionHex = await ledgerApp.createPaymentTransaction({
+      const signedTransactionHex = await app.createPaymentTransaction({
         inputs,
         associatedKeysets: new Array(inputs.length).fill(bipPathWithoutMasterKey),
         outputScriptHex,
@@ -161,16 +164,16 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
     message,
     account,
     transport,
-  }: TLedgerServiceBitcoinSignMessageParams): Promise<TLedgerServiceBitcoinSignMessageResponse> {
+  }: THardwareWalletServiceBitcoinSignMessageParams): Promise<THardwareWalletServiceBitcoinSignMessageResponse> {
     try {
-      const ledgerApp = this.#getLedgerApp(transport)
+      const app = this.#getApp(transport)
       const bipPathWithoutMasterKey = BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath!)
       const messageBuffer = Buffer.from(message, BSUtilsHelper.isBase64(message) ? 'base64' : 'utf8')
       const messageHex = messageBuffer.toString('hex')
 
       this.emitter.emit('getSignatureStart')
 
-      const { v, r, s } = await ledgerApp.signMessage(bipPathWithoutMasterKey, messageHex)
+      const { v, r, s } = await app.signMessage(bipPathWithoutMasterKey, messageHex)
       const { address } = account
       const isP2WPKHAddress = this.#service._isP2WPKHAddress(address)
       const messageHash = bitcoinjsMessage.magicHash(messageBuffer)

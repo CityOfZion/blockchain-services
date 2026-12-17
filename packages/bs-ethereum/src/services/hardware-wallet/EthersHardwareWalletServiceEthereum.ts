@@ -4,10 +4,10 @@ import {
   BSUtilsHelper,
   BSKeychainHelper,
   type TBSAccount,
-  type TLedgerServiceEmitter,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceEmitter,
+  type THardwareWalletServiceGetTransport,
   type TUntilIndexRecord,
-  type ILedgerService,
+  type IHardwareWalletService,
   BSBigNumber,
 } from '@cityofzion/blockchain-service'
 import Transport from '@ledgerhq/hw-transport'
@@ -32,19 +32,19 @@ const ensure0x = (value: string): string => {
   return value.startsWith('0x') ? value : `0x${value}`
 }
 
-export class EthersLedgerSigner extends AbstractSigner {
+export class EthersHardwareWalletSigner extends AbstractSigner {
   #transport: Transport
-  #emitter?: TLedgerServiceEmitter
+  #emitter?: THardwareWalletServiceEmitter
   #bipPath: string
-  #ledgerApp: LedgerEthereumApp
+  #app: LedgerEthereumApp
 
-  constructor(transport: Transport, bipPath: string, provider?: Provider, emitter?: TLedgerServiceEmitter) {
+  constructor(transport: Transport, bipPath: string, provider?: Provider, emitter?: THardwareWalletServiceEmitter) {
     super(provider)
 
     this.#bipPath = bipPath
     this.#transport = transport
     this.#emitter = emitter
-    this.#ledgerApp = new LedgerEthereumApp(transport)
+    this.#app = new LedgerEthereumApp(transport)
 
     if (provider) defineReadOnly(this, 'provider', provider)
   }
@@ -53,13 +53,13 @@ export class EthersLedgerSigner extends AbstractSigner {
     return error?.id === 'TransportLocked'
   }
 
-  connect(provider: Provider): EthersLedgerSigner {
-    return new EthersLedgerSigner(this.#transport, this.#bipPath, provider, this.#emitter)
+  connect(provider: Provider): EthersHardwareWalletSigner {
+    return new EthersHardwareWalletSigner(this.#transport, this.#bipPath, provider, this.#emitter)
   }
 
   async getAddress(): Promise<string> {
-    const { address } = await BSUtilsHelper.retry(() => this.#ledgerApp.getAddress(this.#bipPath), {
-      shouldRetry: EthersLedgerSigner.shouldRetry,
+    const { address } = await BSUtilsHelper.retry(() => this.#app.getAddress(this.#bipPath), {
+      shouldRetry: EthersHardwareWalletSigner.shouldRetry,
     })
 
     return address
@@ -73,7 +73,7 @@ export class EthersLedgerSigner extends AbstractSigner {
 
       this.#emitter?.emit('getSignatureStart')
 
-      const signature = await this.#ledgerApp.signPersonalMessage(this.#bipPath, hexlify(message).substring(2))
+      const signature = await this.#app.signPersonalMessage(this.#bipPath, hexlify(message).substring(2))
 
       this.#emitter?.emit('getSignatureEnd')
 
@@ -99,7 +99,7 @@ export class EthersLedgerSigner extends AbstractSigner {
 
       this.#emitter?.emit('getSignatureStart')
 
-      const signature = await this.#ledgerApp.signTransaction(this.#bipPath, serializedUnsignedTransaction, resolution)
+      const signature = await this.#app.signTransaction(this.#bipPath, serializedUnsignedTransaction, resolution)
 
       this.#emitter?.emit('getSignatureEnd')
 
@@ -141,16 +141,12 @@ export class EthersLedgerSigner extends AbstractSigner {
       let signature: SignatureLike
 
       try {
-        signature = await this.#ledgerApp.signEIP712Message(this.#bipPath, payload)
+        signature = await this.#app.signEIP712Message(this.#bipPath, payload)
       } catch {
         const domainSeparatorHex = TypedDataEncoder.hashDomain(payload.domain)
         const hashStructMessageHex = TypedDataEncoder.hashStruct(payload.primaryType, types, payload.message)
 
-        signature = await this.#ledgerApp.signEIP712HashedMessage(
-          this.#bipPath,
-          domainSeparatorHex,
-          hashStructMessageHex
-        )
+        signature = await this.#app.signEIP712HashedMessage(this.#bipPath, domainSeparatorHex, hashStructMessageHex)
       }
 
       this.#emitter?.emit('getSignatureEnd')
@@ -167,14 +163,16 @@ export class EthersLedgerSigner extends AbstractSigner {
   }
 }
 
-export class EthersLedgerServiceEthereum<N extends string> implements ILedgerService<N> {
+export class EthersHardwareWalletServiceEthereum<N extends string> implements IHardwareWalletService<N> {
   #blockchainService: BSEthereum<N>
-  emitter: TLedgerServiceEmitter = new EventEmitter() as TLedgerServiceEmitter
-  getLedgerTransport?: TGetLedgerTransport<N>
 
-  constructor(blockchainService: BSEthereum<N>, getLedgerTransport?: TGetLedgerTransport<N>) {
+  emitter: THardwareWalletServiceEmitter = new EventEmitter() as THardwareWalletServiceEmitter
+
+  getTransport?: THardwareWalletServiceGetTransport<N>
+
+  constructor(blockchainService: BSEthereum<N>, getTransport?: THardwareWalletServiceGetTransport<N>) {
     this.#blockchainService = blockchainService
-    this.getLedgerTransport = getLedgerTransport
+    this.getTransport = getTransport
   }
 
   async getAccounts(
@@ -194,11 +192,11 @@ export class EthersLedgerServiceEthereum<N extends string> implements ILedgerSer
   }
 
   async getAccount(transport: Transport, index: number): Promise<TBSAccount<N>> {
-    const ledgerApp = new LedgerEthereumApp(transport)
+    const app = new LedgerEthereumApp(transport)
     const bipPath = BSKeychainHelper.getBipPath(this.#blockchainService.bipDerivationPath, index)
 
-    const { publicKey, address } = await BSUtilsHelper.retry(() => ledgerApp.getAddress(bipPath), {
-      shouldRetry: EthersLedgerSigner.shouldRetry,
+    const { publicKey, address } = await BSUtilsHelper.retry(() => app.getAddress(bipPath), {
+      shouldRetry: EthersHardwareWalletSigner.shouldRetry,
     })
 
     const publicKeyWithPrefix = ensure0x(publicKey)
@@ -209,11 +207,11 @@ export class EthersLedgerServiceEthereum<N extends string> implements ILedgerSer
       type: 'publicKey',
       bipPath,
       blockchain: this.#blockchainService.name,
-      isHardware: true,
+      isHardwareWallet: true,
     }
   }
 
-  getSigner(transport: Transport, path: string, provider?: Provider): EthersLedgerSigner {
-    return new EthersLedgerSigner(transport, path, provider, this.emitter)
+  getSigner(transport: Transport, path: string, provider?: Provider): EthersHardwareWalletSigner {
+    return new EthersHardwareWalletSigner(transport, path, provider, this.emitter)
   }
 }

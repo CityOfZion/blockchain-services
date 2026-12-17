@@ -14,6 +14,7 @@ const sacToken: TBSToken = {
   decimals: BSStellarConstants.SAC_TOKEN_DECIMALS,
   hash: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
 }
+
 let bsStellar: BSStellar
 let keypair: stellarSDK.Keypair
 let keypair2: stellarSDK.Keypair
@@ -296,8 +297,8 @@ describe('BSStellar', () => {
   it.skip('Should be able to calculate transfer fee using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSStellar(BSStellarConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
 
     const fee = await service.calculateTransferFee({
       senderAccount,
@@ -321,8 +322,8 @@ describe('BSStellar', () => {
   it.skip('Should be able to transfer the native token using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSStellar(BSStellarConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
     const receiverAddress = receiverAccount.address
     const token = BSStellarConstants.NATIVE_TOKEN
     const amount = '0.0000001'
@@ -362,8 +363,8 @@ describe('BSStellar', () => {
   it.skip('Should be able to transfer more than one intent using Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSStellar(BSStellarConstants.TESTNET_NETWORK, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
-    const receiverAccount = await service.ledgerService.getAccount(transport, 1)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
+    const receiverAccount = await service.hardwareWalletService.getAccount(transport, 1)
     const amount = '0.0000001'
     const receiverAddress = receiverAccount.address
     const token = BSStellarConstants.NATIVE_TOKEN

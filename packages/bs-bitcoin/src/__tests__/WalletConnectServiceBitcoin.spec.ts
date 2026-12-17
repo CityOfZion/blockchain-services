@@ -22,7 +22,7 @@ const buildTestnetData = async (transport?: Transport) => {
   walletConnectServiceBitcoin = new WalletConnectServiceBitcoin(service)
 
   account = await (transport
-    ? service.ledgerService.getAccount(transport, 0)
+    ? service.hardwareWalletService.getAccount(transport, 0)
     : service.generateAccountFromKey(testnetKey))
 
   accountFromMnemonic = await service.generateAccountFromMnemonic(mnemonic, 0)
@@ -225,7 +225,7 @@ describe('WalletConnectServiceBitcoin', () => {
 
     service = new BSBitcoin(undefined, async () => transport)
     walletConnectServiceBitcoin = new WalletConnectServiceBitcoin(service)
-    account = await service.ledgerService.getAccount(transport, 0)
+    account = await service.hardwareWalletService.getAccount(transport, 0)
 
     const accountsResponse = [
       { address: account.address, publicKey: undefined, path: account.bipPath, intention: 'payment' },
@@ -348,7 +348,7 @@ describe('WalletConnectServiceBitcoin', () => {
 
     service = new BSBitcoin(undefined, async () => transport)
     walletConnectServiceBitcoin = new WalletConnectServiceBitcoin(service)
-    account = await service.ledgerService.getAccount(transport, 0)
+    account = await service.hardwareWalletService.getAccount(transport, 0)
     accountFromMnemonic = await service.generateAccountFromMnemonic(mnemonic, 0)
 
     const firstResponse = await walletConnectServiceBitcoin.handlers.signMessage.process({

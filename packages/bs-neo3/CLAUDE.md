@@ -31,7 +31,7 @@ src/
 │   ├── exchange-data/          # DefiLlamaFlamingoForthewinEDSNeo3
 │   ├── explorer/               # DoraExplorerService
 │   ├── full-transactions-data/ # DoraFullTransactionsData
-│   ├── ledger/                 # NeonDappKitLedgerService
+│   ├── hardware-wallet/        # NeonDappKitHardwareWalletServiceNeo3
 │   ├── nft-data/               # GhostMarketNDS
 │   ├── claim/                  # ClaimServiceNeo3 (GAS distribution)
 │   ├── vote/                   # VoteServiceNeo3 (candidates, committee, council)

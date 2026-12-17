@@ -129,7 +129,7 @@ export class WalletConnectServiceBitcoin implements IWalletConnectService<
 
       let publicKey: string | undefined
 
-      if (!args.account.isHardware) {
+      if (!args.account.isHardwareWallet) {
         const keyPair = this.#service._getKeyPair(args.account.key)
         publicKey = Buffer.from(keyPair.publicKey).toString('hex')
       }
@@ -195,9 +195,14 @@ export class WalletConnectServiceBitcoin implements IWalletConnectService<
 
       const signingAddress = address || args.account.address
 
-      if (args.account.isHardware) {
-        const transport = await this.#service._getLedgerTransport(args.account)
-        const response = await this.#service.ledgerService.signMessage({ message, account: args.account, transport })
+      if (args.account.isHardwareWallet) {
+        const transport = await this.#service._getTransport(args.account)
+
+        const response = await this.#service.hardwareWalletService.signMessage({
+          message,
+          account: args.account,
+          transport,
+        })
 
         return { address: signingAddress, ...response }
       }

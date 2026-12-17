@@ -238,6 +238,7 @@ export class HorizonBDSStellar implements IBlockchainDataService<TBSStellarName>
 
   async getBlockHeight(): Promise<number> {
     const response = await this.#service._sorobanServer.getLatestLedger()
+
     return response.sequence
   }
 }

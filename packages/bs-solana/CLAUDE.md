@@ -26,7 +26,7 @@ src/
 │   ├── blockchain-data/        # RpcBDSSolana (RPC-based)
 │   ├── exchange/               # DefiLlamaMoralisEDSSolana
 │   ├── explorer/               # SolScanExplorerService
-│   ├── ledger/                 # Web3LedgerServiceSolana
+│   ├── hardware-wallet/        # Web3HardwareWalletServiceSolana
 │   ├── nft-data/               # RpcNftDataServiceSolana
 │   ├── token/                  # TokenServiceSolana
 │   └── wallet-connect/         # WalletConnectServiceSolana
@@ -45,6 +45,6 @@ src/
 
 **Multi-transfer:** Supported (`isMultiTransferSupported = true`) — multiple token intents can be batched in one transaction using instruction composition.
 
-**Hardware wallets:** `@ledgerhq/hw-app-solana` via `Web3LedgerServiceSolana`.
+**Hardware wallets:** `@ledgerhq/hw-app-solana` via `Web3HardwareWalletServiceSolana`.
 
 **Data provider:** Direct Solana RPC for blockchain data; exchange rates via `DefiLlamaMoralisEDSSolana` (DefiLlama → Moralis).

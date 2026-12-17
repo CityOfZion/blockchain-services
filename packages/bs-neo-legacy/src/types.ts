@@ -4,7 +4,7 @@ import type {
   IBSWithClaim,
   IBSWithEncryption,
   IBSWithExplorer,
-  IBSWithLedger,
+  IBSWithHardwareWallet,
   TBSNetworkId,
   IBSWithFullTransactions,
 } from '@cityofzion/blockchain-service'
@@ -20,7 +20,7 @@ export interface IBSNeoLegacy
     IBlockchainService<TBSNeoLegacyName, TBSNeoLegacyNetworkId>,
     IBSWithClaim<TBSNeoLegacyName>,
     IBSWithExplorer,
-    IBSWithLedger<TBSNeoLegacyName>,
+    IBSWithHardwareWallet<TBSNeoLegacyName>,
     IBSWithEncryption<TBSNeoLegacyName>,
     IBSWithFullTransactions<TBSNeoLegacyName> {
   _generateSigningCallback(
@@ -31,16 +31,16 @@ export interface IBSNeoLegacy
   _sendTransfer(config: any, nep5ScriptBuilder?: any): Promise<string>
 }
 
-export enum ENeonJsLedgerServiceNeoLegacyStatus {
+export enum ENeonJsHardwareWalletServiceNeoLegacyStatus {
   OK = 0x9000,
 }
 
-export enum ENeonJsLedgerServiceNeoLegacyCommand {
+export enum ENeonJsHardwareWalletServiceNeoLegacyCommand {
   GET_PUBLIC_KEY = 0x04,
   SIGN = 0x02,
 }
 
-export enum ENeonJsLedgerServiceNeoLegacyParameter {
+export enum ENeonJsHardwareWalletServiceNeoLegacyParameter {
   MORE_DATA = 0x00,
   LAST_DATA = 0x80,
 }

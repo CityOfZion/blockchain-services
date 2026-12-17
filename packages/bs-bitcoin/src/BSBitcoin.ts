@@ -8,7 +8,7 @@ import {
   type ITokenService,
   type TBSAccount,
   type TBSNetwork,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type TPingNetworkResponse,
   type TTransferParams,
   type TTransferIntent,
@@ -20,7 +20,7 @@ import {
 import { TatumBDSBitcoin } from './services/blockchain-data/TatumBDSBitcoin'
 import { DefiLlamaMoralisEDSBitcoin } from './services/exchange-data/DefiLlamaMoralisEDSBitcoin'
 import { MempoolESBitcoin } from './services/explorer/MempoolESBitcoin'
-import { LedgerServiceBitcoin } from './services/ledger/LedgerServiceBitcoin'
+import { HardwareWalletServiceBitcoin } from './services/hardware-wallet/HardwareWalletServiceBitcoin'
 import { XverseNDSBitcoin } from './services/nft-data/XverseNDSBitcoin'
 import { BSBitcoinConstants } from './constants/BSBitcoinConstants'
 import { TokenServiceBitcoin } from './services/token/TokenServiceBitcoin'
@@ -71,16 +71,19 @@ export class BSBitcoin implements IBSBitcoin {
   networkUrls!: string[]
   blockchainDataService!: TatumBDSBitcoin
   walletConnectService!: WalletConnectServiceBitcoin
-  ledgerService: LedgerServiceBitcoin
+  hardwareWalletService: HardwareWalletServiceBitcoin
   tokenService: ITokenService = new TokenServiceBitcoin(this)
   explorerService: IExplorerService = new MempoolESBitcoin(this)
   exchangeDataService: IExchangeDataService = new DefiLlamaMoralisEDSBitcoin(this)
   nftDataService: INftDataService = new XverseNDSBitcoin(this)
 
-  constructor(network?: TBSNetwork<TBSBitcoinNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSBitcoinName>) {
+  constructor(
+    network?: TBSNetwork<TBSBitcoinNetworkId>,
+    getTransport?: THardwareWalletServiceGetTransport<TBSBitcoinName>
+  ) {
     bitcoinjs.initEccLib(secp256k1)
 
-    this.ledgerService = new LedgerServiceBitcoin(this, getLedgerTransport)
+    this.hardwareWalletService = new HardwareWalletServiceBitcoin(this, getTransport)
 
     if (!network) network = BSBitcoinConstants.MAINNET_NETWORK
 
@@ -121,23 +124,23 @@ export class BSBitcoin implements IBSBitcoin {
     return data
   }
 
-  async _getLedgerTransport(account: TBSAccount<TBSBitcoinName>) {
-    if (!this.ledgerService.getLedgerTransport) {
-      throw new BSError('You must provide getLedgerTransport function to use Ledger', 'GET_LEDGER_TRANSPORT_NOT_FOUND')
+  async _getTransport(account: TBSAccount<TBSBitcoinName>) {
+    if (!this.hardwareWalletService.getTransport) {
+      throw new BSError('You must provide getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
     }
 
     if (!account.bipPath) {
-      throw new BSError('Account must have BIP path to use Ledger', 'BIP_PATH_NOT_FOUND')
+      throw new BSError('Account must have BIP path to use hardware wallet', 'BIP_PATH_NOT_FOUND')
     }
 
-    return await this.ledgerService.getLedgerTransport(account)
+    return await this.hardwareWalletService.getTransport(account)
   }
 
   async _signTransaction({ psbt, account, signInputs }: TSignTransactionParams) {
-    if (account.isHardware) {
-      const transport = await this._getLedgerTransport(account)
+    if (account.isHardwareWallet) {
+      const transport = await this._getTransport(account)
 
-      await this.ledgerService.signTransaction({ psbt, account, transport, signInputs })
+      await this.hardwareWalletService.signTransaction({ psbt, account, transport, signInputs })
 
       return
     }
@@ -580,7 +583,7 @@ export class BSBitcoin implements IBSBitcoin {
   async transfer(params: TTransferParams<TBSBitcoinName>): Promise<TTransactionUtxo<TBSBitcoinName>[]> {
     const { selectedUtxos, feeBn, changeBn } = await this.#getTransferData(params)
     const { senderAccount, intents, memo } = params
-    const { address, isHardware } = senderAccount
+    const { address, isHardwareWallet } = senderAccount
     const psbt = new bitcoinjs.Psbt({ network: this._bitcoinjsNetwork })
     const isP2PKHAddress = this._isP2PKHAddress(address)
     const isP2SHAddress = this._isP2SHAddress(address)
@@ -609,7 +612,7 @@ export class BSBitcoin implements IBSBitcoin {
       }
 
       if (redeemScript) input.redeemScript = redeemScript
-      if (isP2PKHAddress || isHardware) input.nonWitnessUtxo = Buffer.from(hex, 'hex')
+      if (isP2PKHAddress || isHardwareWallet) input.nonWitnessUtxo = Buffer.from(hex, 'hex')
 
       psbt.addInput(input)
     }

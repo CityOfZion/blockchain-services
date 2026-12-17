@@ -34,7 +34,7 @@ src/
 │   ├── blockchain-data/        # TatumBDSBitcoin (UTXO-aware)
 │   ├── exchange-data/          # DefiLlamaMoralisEDSBitcoin
 │   ├── explorer/               # MempoolExplorerService
-│   ├── ledger/                 # LedgerServiceBitcoin
+│   ├── hardware-wallet/        # HardwareWalletServiceBitcoin
 │   ├── nft-data/               # XverseNftDataService (Ordinals)
 │   ├── token/                  # TokenServiceBitcoin
 │   └── wallet-connect/         # WalletConnectServiceBitcoin

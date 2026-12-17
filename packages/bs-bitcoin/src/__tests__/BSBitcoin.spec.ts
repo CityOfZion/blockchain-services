@@ -583,7 +583,7 @@ describe('BSBitcoin', () => {
 
     service = new BSBitcoin(BSBitcoinConstants.TESTNET_NETWORK, async () => transport)
 
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const balance = await service.blockchainDataService.getBalance(senderAccount.address)
     const btcToken = BSBitcoinConstants.NATIVE_TOKEN
 
@@ -702,7 +702,7 @@ describe('BSBitcoin', () => {
 
     service = new BSBitcoin(BSBitcoinConstants.TESTNET_NETWORK, async () => transport)
 
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const firstAmount = '0.005'
     const secondAmount = '0.0002'
 
@@ -842,7 +842,7 @@ describe('BSBitcoin', () => {
 
     service = new BSBitcoin(BSBitcoinConstants.TESTNET_NETWORK, async () => transport)
 
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const balance = await service.blockchainDataService.getBalance(senderAccount.address)
     const btcToken = BSBitcoinConstants.NATIVE_TOKEN
 

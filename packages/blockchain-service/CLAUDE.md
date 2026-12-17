@@ -99,7 +99,7 @@ Optional capability interfaces follow the `IBSWith*` naming convention and are c
 | `IBSWithClaim<N>` | `isClaimable` | Token claiming (NEO) |
 | `IBSWithNameService` | `hasNameService` | Domain name resolution |
 | `IBSWithExplorer` | `hasExplorer` | Block explorer URLs |
-| `IBSWithLedger<N>` | `hasLedger` | Ledger hardware wallet |
+| `IBSWithHardwareWallet<N>` | `hasHardwareWallet` | Hardware wallet |
 | `IBSWithNft` | `hasNft` | NFT data |
 | `IBSWithWalletConnect<N>` | `hasWalletConnect` | WalletConnect |
 | `IBSWithFullTransactions<N>` | `hasFullTransactions` | Full tx history |
@@ -120,7 +120,7 @@ Each blockchain service is composed of these service contracts:
 - `ITokenService` — token validation and metadata
 - `INftDataService` — NFT collections and items
 - `IExplorerService` — explorer URL builders
-- `ILedgerService<N>` — Ledger HW wallet signing
+- `IHardwareWalletService<N>` — hardware wallet signing
 - `IWalletConnectService<N>` — WalletConnect protocol handling
 - `IClaimService<N>` — claim GAS/rewards
 - `IVoteService<N>` — voting (NEO)

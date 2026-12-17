@@ -256,7 +256,7 @@ describe('BSNeoLegacy', () => {
   it.skip('Should be able to transfer with Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSNeoLegacy(undefined, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.00000001'
     const token = BSNeoLegacyConstants.GAS_ASSET

@@ -10,7 +10,7 @@ import {
   type ITokenService,
   type TBSAccount,
   type TBSNetwork,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type TPingNetworkResponse,
   type TTransaction,
   type TTransactionDefault,
@@ -24,7 +24,7 @@ import { TokenServiceStellar } from './services/token/TokenServiceStellar'
 import { HorizonBDSStellar } from './services/blockchain-data/HorizonBDSStellar'
 import { DefiLlamaRpcEDSStellar } from './services/exchange/DefiLlamaRpcEDSStellar'
 import { StellarChainESStellar } from './services/explorer/StellarChainESStellar'
-import { LedgerServiceStellar } from './services/ledger/LedgerServiceStellar'
+import { HardwareWalletServiceStellar } from './services/hardware-wallet/HardwareWalletServiceStellar'
 import { WalletConnectServiceStellar } from './services/wallet-connect/WalletConnectServiceStellar'
 import { TrustlineServiceStellar } from './services/trustline/TrustlineServiceStellar'
 
@@ -50,14 +50,17 @@ export class BSStellar implements IBSStellar {
   blockchainDataService!: IBlockchainDataService<TBSStellarName>
   tokenService!: ITokenService
   explorerService!: IExplorerService
-  ledgerService!: LedgerServiceStellar
+  hardwareWalletService!: HardwareWalletServiceStellar
   walletConnectService!: WalletConnectServiceStellar
   trustlineService!: TrustlineServiceStellar
 
-  constructor(network?: TBSNetwork<TBSStellarNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSStellarName>) {
+  constructor(
+    network?: TBSNetwork<TBSStellarNetworkId>,
+    getTransport?: THardwareWalletServiceGetTransport<TBSStellarName>
+  ) {
     this.setNetwork(network || this.defaultNetwork)
 
-    this.ledgerService = new LedgerServiceStellar(this, getLedgerTransport)
+    this.hardwareWalletService = new HardwareWalletServiceStellar(this, getTransport)
   }
 
   async _getFeeEstimate(length: number): Promise<BSBigUnitAmount> {
@@ -80,21 +83,18 @@ export class BSStellar implements IBSStellar {
   }
 
   async _signTransaction(transaction: stellarSDK.Transaction, senderAccount: TBSAccount<TBSStellarName>) {
-    if (senderAccount.isHardware) {
-      if (!this.ledgerService.getLedgerTransport) {
-        throw new BSError(
-          'You must provide getLedgerTransport function to use Ledger',
-          'GET_LEDGER_TRANSPORT_NOT_FOUND'
-        )
+    if (senderAccount.isHardwareWallet) {
+      if (!this.hardwareWalletService.getTransport) {
+        throw new BSError('You must provide getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
       }
 
       if (!senderAccount.bipPath) {
-        throw new BSError('Account must have BIP path to use Ledger', 'BIP_PATH_NOT_FOUND')
+        throw new BSError('Account must have BIP path to use hardware wallet', 'BIP_PATH_NOT_FOUND')
       }
 
-      const transport = await this.ledgerService.getLedgerTransport(senderAccount)
+      const transport = await this.hardwareWalletService.getTransport(senderAccount)
 
-      return await this.ledgerService.signTransaction(transport, transaction, senderAccount)
+      return await this.hardwareWalletService.signTransaction(transport, transaction, senderAccount)
     }
 
     const keypair = stellarSDK.Keypair.fromSecret(senderAccount.key)

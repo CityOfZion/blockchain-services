@@ -30,7 +30,7 @@ src/
 │   ├── exchange-data/          # DefiLlamaEDSNeoLegacy
 │   ├── explorer/               # NeoTubeExplorerService
 │   ├── full-transactions-data/ # DoraFullTransactionsData
-│   ├── ledger/                 # NeonJsLedgerService
+│   ├── hardware-wallet/        # NeonJsHardwareWalletServiceNeoLegacy
 │   ├── claim/                  # ClaimServiceNeoLegacy
 │   └── token/                  # TokenServiceNeoLegacy
 ├── types.ts

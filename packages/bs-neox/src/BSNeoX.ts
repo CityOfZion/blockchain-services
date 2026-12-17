@@ -6,7 +6,7 @@ import {
   BSError,
   BSUtilsHelper,
   type TBSNetwork,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type THexString,
   type TTransactionDefault,
   type TTransferParams,
@@ -37,8 +37,8 @@ export class BSNeoX extends BSEthereum<TBSNeoXName, TBSNeoXNetworkId> implements
   neo3NeoXBridgeService!: Neo3NeoXBridgeService
   walletConnectService!: WalletConnectServiceNeoX
 
-  constructor(network?: TBSNetwork<TBSNeoXNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSNeoXName>) {
-    super('neox', undefined, getLedgerTransport)
+  constructor(network?: TBSNetwork<TBSNeoXNetworkId>, getTransport?: THardwareWalletServiceGetTransport<TBSNeoXName>) {
+    super('neox', undefined, getTransport)
 
     this.setNetwork(network || this.defaultNetwork)
   }

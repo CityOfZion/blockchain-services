@@ -190,7 +190,7 @@ describe('BSNeoX', () => {
 
     bsNeoX = new BSNeoX(testnetNetwork, async () => transport)
 
-    const senderAccount = await bsNeoX.ledgerService.getAccount(transport, 0)
+    const senderAccount = await bsNeoX.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const firstAmount = '0.00000005'
     const secondAmount = '0.00000006'
@@ -269,7 +269,7 @@ describe('BSNeoX', () => {
 
     bsNeoX = new BSNeoX(testnetNetwork, async () => transport)
 
-    const senderAccount = await bsNeoX.ledgerService.getAccount(transport, 0)
+    const senderAccount = await bsNeoX.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.1'
 
@@ -494,7 +494,7 @@ describe('BSNeoX', () => {
 
     bsNeoX = new BSNeoX(antiMevTestnetNetwork, async () => transport)
 
-    const senderAccount = await bsNeoX.ledgerService.getAccount(transport, 0)
+    const senderAccount = await bsNeoX.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const firstAmount = '0.00000005'
     const secondAmount = '0.00000006'
@@ -573,7 +573,7 @@ describe('BSNeoX', () => {
 
     bsNeoX = new BSNeoX(antiMevTestnetNetwork, async () => transport)
 
-    const senderAccount = await bsNeoX.ledgerService.getAccount(transport, 0)
+    const senderAccount = await bsNeoX.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.1'
 

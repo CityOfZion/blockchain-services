@@ -5,7 +5,7 @@ import type {
   IBSWithEncryption,
   IBSWithExplorer,
   IBSWithFee,
-  IBSWithLedger,
+  IBSWithHardwareWallet,
   IBSWithNameService,
   IBSWithNeo3NeoXBridge,
   IBSWithNft,
@@ -32,7 +32,7 @@ export interface IBSNeo3
     IBSWithFee<TBSNeo3Name>,
     IBSWithNft,
     IBSWithExplorer,
-    IBSWithLedger<TBSNeo3Name>,
+    IBSWithHardwareWallet<TBSNeo3Name>,
     IBSWithNeo3NeoXBridge<TBSNeo3Name>,
     IBSWithEncryption<TBSNeo3Name>,
     IBSWithWalletConnect<TBSNeo3Name>,
@@ -116,17 +116,17 @@ export interface IVoteService {
 
 export type TNeo3NeoXBridgeServiceGetBridgeTxByNonceApiResponse = { result: { Vmstate: string; txid: string } }
 
-export enum ENeonDappKitLedgerServiceNeo3Status {
+export enum ENeonDappKitHardwareWalletServiceNeo3Status {
   OK = 0x9000,
 }
 
-export enum ENeonDappKitLedgerServiceNeo3Command {
+export enum ENeonDappKitHardwareWalletServiceNeo3Command {
   GET_APP_NAME = 0x00,
   GET_PUBLIC_KEY = 0x04,
   SIGN = 0x02,
 }
 
-export enum ENeonDappKitLedgerServiceNeo3SecondParameter {
+export enum ENeonDappKitHardwareWalletServiceNeo3SecondParameter {
   MORE_DATA = 0x80,
   LAST_DATA = 0x00,
 }
