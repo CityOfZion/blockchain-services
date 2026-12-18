@@ -10,7 +10,7 @@ export type TBSAccount<N extends string> = {
   type: 'wif' | 'privateKey' | 'publicKey'
   address: string
   bipPath?: string
-  isHardware?: boolean
+  isHardwareWallet?: boolean
   blockchain: N
 }
 
@@ -365,24 +365,24 @@ export interface IBSWithExplorer {
   explorerService: IExplorerService
 }
 
-// Ledger
-export interface IBSWithLedger<N extends string> {
-  ledgerService: ILedgerService<N>
+// Hardware wallet
+export interface IBSWithHardwareWallet<N extends string> {
+  hardwareWalletService: IHardwareWalletService<N>
   generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<N>>
 }
 
-export type TLedgerServiceEmitter = TypedEmitter<{
+export type THardwareWalletServiceEmitter = TypedEmitter<{
   getSignatureStart(): void | Promise<void>
   getSignatureEnd(): void | Promise<void>
 }>
 
-export type TGetLedgerTransport<N extends string> = (account: TBSAccount<N>) => Promise<Transport>
+export type THardwareWalletServiceGetTransport<N extends string> = (account: TBSAccount<N>) => Promise<Transport>
 
-export interface ILedgerService<N extends string> {
-  emitter: TLedgerServiceEmitter
-  getLedgerTransport?: TGetLedgerTransport<N>
+export interface IHardwareWalletService<N extends string> {
+  emitter: THardwareWalletServiceEmitter
+  getTransport?: THardwareWalletServiceGetTransport<N>
   getAccount(transport: Transport, index: number): Promise<TBSAccount<N>>
-  getAccounts(transport: Transport, getUntilIndex?: TUntilIndexRecord<N>): Promise<TBSAccount<N>[]>
+  getAccounts(transport: Transport, untilIndexByBlockchainService?: TUntilIndexRecord<N>): Promise<TBSAccount<N>[]>
 }
 
 // Bridge

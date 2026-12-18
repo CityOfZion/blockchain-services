@@ -2,7 +2,7 @@ import {
   BSUtilsHelper,
   BSKeychainHelper,
   type TBSAccount,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type ITokenService,
   type TBSNetwork,
   type IExchangeDataService,
@@ -19,7 +19,7 @@ import { BSNeoLegacyConstants } from './constants/BSNeoLegacyConstants'
 import { DefiLlamaEDSNeoLegacy } from './services/exchange-data/DefiLlamaEDSNeoLegacy'
 import { DoraBDSNeoLegacy } from './services/blockchain-data/DoraBDSNeoLegacy'
 import { NeoTubeESNeoLegacy } from './services/explorer/NeoTubeESNeoLegacy'
-import { NeonJsLedgerServiceNeoLegacy } from './services/ledger/NeonJsLedgerServiceNeoLegacy'
+import { NeonJsHardwareWalletServiceNeoLegacy } from './services/hardware-wallet/NeonJsHardwareWalletServiceNeoLegacy'
 import { TokenServiceNeoLegacy } from './services/token/TokenServiceNeoLegacy'
 import type { IBSNeoLegacy, TBSNeoLegacyName, TBSNeoLegacyNetworkId, TSigningCallback } from './types'
 import { ClaimServiceNeoLegacy } from './services/claim/ClaimServiceNeoLegacy'
@@ -43,14 +43,17 @@ export class BSNeoLegacy implements IBSNeoLegacy {
 
   blockchainDataService!: IBlockchainDataService<TBSNeoLegacyName>
   exchangeDataService!: IExchangeDataService
-  ledgerService: NeonJsLedgerServiceNeoLegacy
+  hardwareWalletService: NeonJsHardwareWalletServiceNeoLegacy
   explorerService!: IExplorerService
   tokenService!: ITokenService
   claimService!: ClaimServiceNeoLegacy
   fullTransactionsDataService!: IFullTransactionsDataService<TBSNeoLegacyName>
 
-  constructor(network?: TBSNetwork<TBSNeoLegacyNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSNeoLegacyName>) {
-    this.ledgerService = new NeonJsLedgerServiceNeoLegacy(this, getLedgerTransport)
+  constructor(
+    network?: TBSNetwork<TBSNeoLegacyNetworkId>,
+    getTransport?: THardwareWalletServiceGetTransport<TBSNeoLegacyName>
+  ) {
+    this.hardwareWalletService = new NeonJsHardwareWalletServiceNeoLegacy(this, getTransport)
 
     this.setNetwork(network || this.defaultNetwork)
   }
@@ -120,23 +123,20 @@ export class BSNeoLegacy implements IBSNeoLegacy {
     const { wallet, api } = BSNeoLegacyNeonJsSingletonHelper.getInstance()
     const neonJsAccount = new wallet.Account(account.key)
 
-    if (account.isHardware) {
-      if (!this.ledgerService.getLedgerTransport) {
-        throw new BSError(
-          'You must provide a getLedgerTransport function to use Ledger',
-          'GET_LEDGER_TRANSPORT_NOT_FOUND'
-        )
+    if (account.isHardwareWallet) {
+      if (!this.hardwareWalletService.getTransport) {
+        throw new BSError('You must provide a getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
       }
 
       if (!account.bipPath) {
-        throw new BSError('Account must have BIP path to use Ledger', 'BIP_PATH_NOT_FOUND')
+        throw new BSError('Account must have BIP path to use hardware wallet', 'BIP_PATH_NOT_FOUND')
       }
 
-      const ledgerTransport = await this.ledgerService.getLedgerTransport(account)
+      const hardwareWalletTransport = await this.hardwareWalletService.getTransport(account)
 
       return {
         neonJsAccount,
-        signingCallback: this.ledgerService.getSigningCallback(ledgerTransport, account),
+        signingCallback: this.hardwareWalletService.getSigningCallback(hardwareWalletTransport, account),
       }
     }
 

@@ -3,7 +3,7 @@ import type {
   IBSWithFee,
   TBSNetworkId,
   IBSWithExplorer,
-  IBSWithLedger,
+  IBSWithHardwareWallet,
   IBSWithWalletConnect,
   TBSAccount,
   TBSToken,
@@ -24,7 +24,7 @@ export interface IBSStellar
     IBlockchainService<TBSStellarName, TBSStellarNetworkId>,
     IBSWithFee<TBSStellarName>,
     IBSWithExplorer,
-    IBSWithLedger<TBSStellarName>,
+    IBSWithHardwareWallet<TBSStellarName>,
     IBSWithWalletConnect<TBSStellarName>,
     IBSWithFaucet<TBSStellarName>,
     IBSWithMemo {

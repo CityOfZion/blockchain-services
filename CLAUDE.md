@@ -78,7 +78,7 @@ interface IBlockchainService<N extends string, A extends string = string> {
 Services declare optional capabilities via extension interfaces:
 
 - `IBSWithEncryption<N>` — encryption/decryption
-- `IBSWithLedger<N>` — Ledger hardware wallet
+- `IBSWithHardwareWallet<N>` — hardware wallet
 - `IBSWithClaim<N>` — token claim (NEO-specific)
 - `IBSWithNft` — NFT data
 - `IBSWithExplorer` — block explorer URLs

@@ -15,7 +15,7 @@ import {
   type TBSNetwork,
   type TBSNetworkId,
   type TBSToken,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type TPingNetworkResponse,
   type TTransactionDefault,
   type TTransferIntent,
@@ -31,7 +31,7 @@ import { MoralisBDSEthereum } from './services/blockchain-data/MoralisBDSEthereu
 import { DefiLlamaMoralisEDSEthereum } from './services/exchange-data/DefiLlamaMoralisEDSEthereum'
 import { BlockscoutESEthereum } from './services/explorer/BlockscoutESEthereum'
 import { MoralisFullTransactionsDataServiceEthereum } from './services/full-transactions-data/MoralisFullTransactionsDataServiceEthereum'
-import { EthersLedgerServiceEthereum } from './services/ledger/EthersLedgerServiceEthereum'
+import { EthersHardwareWalletServiceEthereum } from './services/hardware-wallet/EthersHardwareWalletServiceEthereum'
 import { MoralisNDSEthereum } from './services/nft-data/MoralisNDSEthereum'
 import { TokenServiceEthereum } from './services/token/TokenServiceEthereum'
 import { WalletConnectServiceEthereum } from './services/wallet-connect/WalletConnectServiceEthereum'
@@ -56,16 +56,16 @@ export class BSEthereum<
 
   blockchainDataService!: IBlockchainDataService<N>
   exchangeDataService!: IExchangeDataService
-  ledgerService: EthersLedgerServiceEthereum<N>
+  hardwareWalletService: EthersHardwareWalletServiceEthereum<N>
   nftDataService!: INftDataService
   explorerService!: IExplorerService
   tokenService!: ITokenService
   walletConnectService!: WalletConnectServiceEthereum<N, A>
   fullTransactionsDataService!: IFullTransactionsDataService<N>
 
-  constructor(name: N, network?: TBSNetwork<A>, getLedgerTransport?: TGetLedgerTransport<N>) {
+  constructor(name: N, network?: TBSNetwork<A>, getTransport?: THardwareWalletServiceGetTransport<N>) {
     this.name = name
-    this.ledgerService = new EthersLedgerServiceEthereum(this, getLedgerTransport)
+    this.hardwareWalletService = new EthersHardwareWalletServiceEthereum(this, getTransport)
 
     const networks = (BSEthereumConstants.NETWORKS_BY_EVM as any)[name]
 
@@ -83,20 +83,17 @@ export class BSEthereum<
   async _getSigner(account: TBSAccount<N>): Promise<Signer> {
     const provider = new JsonRpcProvider(this.network.url)
 
-    if (account.isHardware) {
-      if (!this.ledgerService.getLedgerTransport)
-        throw new BSError(
-          'You must provide getLedgerTransport function to use Ledger',
-          'GET_LEDGER_TRANSPORT_NOT_FOUND'
-        )
+    if (account.isHardwareWallet) {
+      if (!this.hardwareWalletService.getTransport)
+        throw new BSError('You must provide getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
 
       if (!account.bipPath) {
-        throw new BSError('Account must have BIP path to use Ledger', 'BIP_PATH_NOT_FOUND')
+        throw new BSError('Account must have BIP path to use hardware wallet', 'BIP_PATH_NOT_FOUND')
       }
 
-      const ledgerTransport = await this.ledgerService.getLedgerTransport(account)
+      const hardwareWalletTransport = await this.hardwareWalletService.getTransport(account)
 
-      return this.ledgerService.getSigner(ledgerTransport, account.bipPath, provider)
+      return this.hardwareWalletService.getSigner(hardwareWalletTransport, account.bipPath, provider)
     }
 
     return new ethers.Wallet(account.key, provider)

@@ -3,30 +3,31 @@ import {
   BSKeychainHelper,
   generateAccountForBlockchainService,
   type TBSAccount,
-  type TGetLedgerTransport,
-  type ILedgerService,
-  type TLedgerServiceEmitter,
+  type THardwareWalletServiceGetTransport,
+  type IHardwareWalletService,
+  type THardwareWalletServiceEmitter,
   type TUntilIndexRecord,
 } from '@cityofzion/blockchain-service'
 import EventEmitter from 'events'
 import Transport from '@ledgerhq/hw-transport'
 import {
-  ENeonJsLedgerServiceNeoLegacyCommand,
-  ENeonJsLedgerServiceNeoLegacyParameter,
-  ENeonJsLedgerServiceNeoLegacyStatus,
+  ENeonJsHardwareWalletServiceNeoLegacyCommand,
+  ENeonJsHardwareWalletServiceNeoLegacyParameter,
+  ENeonJsHardwareWalletServiceNeoLegacyStatus,
   type IBSNeoLegacy,
   type TBSNeoLegacyName,
 } from '../../types'
 import { BSNeoLegacyNeonJsSingletonHelper } from '../../helpers/BSNeoLegacyNeonJsSingletonHelper'
 
-export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacyName> {
+export class NeonJsHardwareWalletServiceNeoLegacy implements IHardwareWalletService<TBSNeoLegacyName> {
   readonly #service: IBSNeoLegacy
-  readonly getLedgerTransport?: TGetLedgerTransport<TBSNeoLegacyName>
-  emitter: TLedgerServiceEmitter = new EventEmitter() as TLedgerServiceEmitter
+  readonly getTransport?: THardwareWalletServiceGetTransport<TBSNeoLegacyName>
 
-  constructor(blockchainService: IBSNeoLegacy, getLedgerTransport?: TGetLedgerTransport<TBSNeoLegacyName>) {
+  emitter: THardwareWalletServiceEmitter = new EventEmitter() as THardwareWalletServiceEmitter
+
+  constructor(blockchainService: IBSNeoLegacy, getTransport?: THardwareWalletServiceGetTransport<TBSNeoLegacyName>) {
     this.#service = blockchainService
-    this.getLedgerTransport = getLedgerTransport
+    this.getTransport = getTransport
   }
 
   async getAccount(transport: Transport, index: number): Promise<TBSAccount<TBSNeoLegacyName>> {
@@ -35,8 +36,8 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
 
     const result = await this.#sendChunk(
       transport,
-      ENeonJsLedgerServiceNeoLegacyCommand.GET_PUBLIC_KEY,
-      ENeonJsLedgerServiceNeoLegacyParameter.LAST_DATA,
+      ENeonJsHardwareWalletServiceNeoLegacyCommand.GET_PUBLIC_KEY,
+      ENeonJsHardwareWalletServiceNeoLegacyParameter.LAST_DATA,
       bipPathHex
     )
 
@@ -52,7 +53,7 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
       type: 'publicKey',
       bipPath,
       blockchain: this.#service.name,
-      isHardware: true,
+      isHardwareWallet: true,
     }
   }
 
@@ -81,7 +82,7 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
         this.emitter.emit('getSignatureStart')
 
         if (!account.bipPath) {
-          throw new BSError('Account must have BIP path to sign with Ledger', 'BIP_PATH_NOT_FOUND')
+          throw new BSError('Account must have BIP path to sign with hardware wallet', 'BIP_PATH_NOT_FOUND')
         }
 
         const { wallet, tx } = BSNeoLegacyNeonJsSingletonHelper.getInstance()
@@ -104,8 +105,8 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
         for (let i = 0; i < chunks.length - 1; i++) {
           await this.#sendChunk(
             transport,
-            ENeonJsLedgerServiceNeoLegacyCommand.SIGN,
-            ENeonJsLedgerServiceNeoLegacyParameter.MORE_DATA,
+            ENeonJsHardwareWalletServiceNeoLegacyCommand.SIGN,
+            ENeonJsHardwareWalletServiceNeoLegacyParameter.MORE_DATA,
             chunks[i]
           )
         }
@@ -113,13 +114,16 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
         // Send the last chunk signaling that it is the last one and get the signature
         const response = await this.#sendChunk(
           transport,
-          ENeonJsLedgerServiceNeoLegacyCommand.SIGN,
-          ENeonJsLedgerServiceNeoLegacyParameter.LAST_DATA,
+          ENeonJsHardwareWalletServiceNeoLegacyCommand.SIGN,
+          ENeonJsHardwareWalletServiceNeoLegacyParameter.LAST_DATA,
           chunks[chunks.length - 1]
         )
 
-        if (response.readUIntBE(0, 2) === ENeonJsLedgerServiceNeoLegacyStatus.OK) {
-          throw new BSError('No more data but Ledger did not return signature!', 'INVALID_LEDGER_SIGNATURE')
+        if (response.readUIntBE(0, 2) === ENeonJsHardwareWalletServiceNeoLegacyStatus.OK) {
+          throw new BSError(
+            'No more data but hardware wallet did not return signature!',
+            'INVALID_HARDWARE_WALLET_SIGNATURE'
+          )
         }
 
         const signature = this.#derSignatureToHex(response.toString('hex'))
@@ -138,12 +142,12 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
 
   #sendChunk(
     transport: Transport,
-    command: ENeonJsLedgerServiceNeoLegacyCommand,
-    parameter: ENeonJsLedgerServiceNeoLegacyParameter,
+    command: ENeonJsHardwareWalletServiceNeoLegacyCommand,
+    parameter: ENeonJsHardwareWalletServiceNeoLegacyParameter,
     chunk: string
   ) {
     return transport.send(0x80, command, parameter, 0x00, Buffer.from(chunk, 'hex'), [
-      ENeonJsLedgerServiceNeoLegacyStatus.OK,
+      ENeonJsHardwareWalletServiceNeoLegacyStatus.OK,
     ])
   }
 
@@ -183,14 +187,16 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
     const s = ss.readVarBytes()
 
     // We will need to ensure both integers are 32 bytes long
-    const integers = [r, s].map(i => {
-      if (i.length < 64) {
-        i = '0'.repeat(i.length - 64) + i
+    const integers = [r, s].map(integer => {
+      if (integer.length < 64) {
+        integer = '0'.repeat(integer.length - 64) + integer
       }
-      if (i.length > 64) {
-        i = i.substr(-64)
+
+      if (integer.length > 64) {
+        integer = integer.slice(-64)
       }
-      return i
+
+      return integer
     })
 
     return integers.join('')

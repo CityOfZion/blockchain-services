@@ -261,7 +261,7 @@ describe('BSNeo3', () => {
   it.skip('Should be able to transfer with Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSNeo3(network, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const amount = '0.00000001'
     const token = BSNeo3Constants.GAS_TOKEN
@@ -305,7 +305,7 @@ describe('BSNeo3', () => {
   it.skip('Should be able to transfer more than one intent with Ledger', async () => {
     const transport = await TransportNodeHid.create()
     const service = new BSNeo3(network, async () => transport)
-    const senderAccount = await service.ledgerService.getAccount(transport, 0)
+    const senderAccount = await service.hardwareWalletService.getAccount(transport, 0)
     const { address } = senderAccount
     const gasToken = BSNeo3Constants.GAS_TOKEN
     const gasAmount = '0.00000001'

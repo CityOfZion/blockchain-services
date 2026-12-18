@@ -3,10 +3,10 @@ import {
   BSKeychainHelper,
   BSUtilsHelper,
   generateAccountForBlockchainService,
-  type ILedgerService,
+  type IHardwareWalletService,
   type TBSAccount,
-  type TGetLedgerTransport,
-  type TLedgerServiceEmitter,
+  type THardwareWalletServiceGetTransport,
+  type THardwareWalletServiceEmitter,
   type TUntilIndexRecord,
 } from '@cityofzion/blockchain-service'
 import EventEmitter from 'events'
@@ -15,15 +15,16 @@ import Transport from '@ledgerhq/hw-transport'
 import LedgerStellarApp from '@ledgerhq/hw-app-str'
 import * as stellarSDK from '@stellar/stellar-sdk'
 
-export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
-  readonly emitter: TLedgerServiceEmitter = new EventEmitter() as TLedgerServiceEmitter
-  getLedgerTransport?: TGetLedgerTransport<TBSStellarName> | undefined
+export class HardwareWalletServiceStellar implements IHardwareWalletService<TBSStellarName> {
+  readonly emitter: THardwareWalletServiceEmitter = new EventEmitter() as THardwareWalletServiceEmitter
+
+  getTransport?: THardwareWalletServiceGetTransport<TBSStellarName> | undefined
 
   readonly #service: IBSStellar
 
-  constructor(service: IBSStellar, getLedgerTransport?: TGetLedgerTransport<TBSStellarName>) {
+  constructor(service: IBSStellar, getTransport?: THardwareWalletServiceGetTransport<TBSStellarName>) {
     this.#service = service
-    this.getLedgerTransport = getLedgerTransport
+    this.getTransport = getTransport
   }
 
   async getAccounts(
@@ -43,12 +44,12 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
   }
 
   async getAccount(transport: Transport, index: number): Promise<TBSAccount<TBSStellarName>> {
-    const ledgerApp = new LedgerStellarApp(transport)
+    const app = new LedgerStellarApp(transport)
     const bipPath = BSKeychainHelper.getBipPath(this.#service.bipDerivationPath, index)
     const bipPathWithoutMasterKey = BSKeychainHelper.removeMasterKeyFromBipPath(bipPath)
 
     const publicKeychain = await BSUtilsHelper.retry(async () => {
-      const { rawPublicKey } = await ledgerApp.getPublicKey(bipPathWithoutMasterKey)
+      const { rawPublicKey } = await app.getPublicKey(bipPathWithoutMasterKey)
       const publicKeyStr = stellarSDK.StrKey.encodeEd25519PublicKey(rawPublicKey)
       return stellarSDK.Keypair.fromPublicKey(publicKeyStr)
     })
@@ -60,7 +61,7 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
       key: publicKey,
       type: 'publicKey',
       bipPath,
-      isHardware: true,
+      isHardwareWallet: true,
       blockchain: this.#service.name,
     }
   }
@@ -72,15 +73,15 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
   ) {
     try {
       if (!account.bipPath) {
-        throw new BSError('Account must have BIP path to sign with Ledger', 'INVALID_HARDWARE_ACCOUNT')
+        throw new BSError('Account must have BIP path to sign with hardware wallet', 'INVALID_HARDWARE_ACCOUNT')
       }
 
-      const ledgerApp = new LedgerStellarApp(transport)
+      const app = new LedgerStellarApp(transport)
       const signatureBase = transaction.signatureBase()
 
       this.emitter?.emit('getSignatureStart')
 
-      const { signature } = await ledgerApp.signTransaction(
+      const { signature } = await app.signTransaction(
         BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath),
         signatureBase
       )

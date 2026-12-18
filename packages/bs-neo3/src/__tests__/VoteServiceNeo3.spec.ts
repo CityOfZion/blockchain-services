@@ -156,7 +156,7 @@ describe('VoteServiceNeo3', () => {
     const bsNeo3 = new BSNeo3(undefined, async () => transport)
 
     voteServiceNeo3 = new VoteServiceNeo3(bsNeo3)
-    account = await bsNeo3.ledgerService.getAccount(transport, 0)
+    account = await bsNeo3.hardwareWalletService.getAccount(transport, 0)
 
     const transaction = await voteServiceNeo3.vote({ account, candidatePubKey: cozCandidatePubKey })
 

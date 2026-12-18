@@ -74,7 +74,7 @@ describe('ClaimServiceNeo3', () => {
     bsNeo3 = new BSNeo3(network, async () => transport)
     claimService = new ClaimServiceNeo3(bsNeo3)
 
-    const account = await bsNeo3.ledgerService.getAccount(transport, 0)
+    const account = await bsNeo3.hardwareWalletService.getAccount(transport, 0)
     const fee = await claimService.calculateFee(account)
 
     expect(fee).toEqual(expect.stringMatching(/^0\.0\d*[1-9]$/))
@@ -86,7 +86,7 @@ describe('ClaimServiceNeo3', () => {
     bsNeo3 = new BSNeo3(network, async () => transport)
     claimService = new ClaimServiceNeo3(bsNeo3)
 
-    const account = await bsNeo3.ledgerService.getAccount(transport, 0)
+    const account = await bsNeo3.hardwareWalletService.getAccount(transport, 0)
     const unclaimed = await claimService.getUnclaimed(account.address)
 
     expect(Number(unclaimed)).toBeGreaterThan(0)
