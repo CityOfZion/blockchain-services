@@ -1,6 +1,5 @@
 import type { BSError } from '@cityofzion/blockchain-service'
 import type { IBSNeo3 } from '@cityofzion/bs-neo3'
-import type { IBSNeoLegacy } from '@cityofzion/bs-neo-legacy'
 import type { IBSEthereum } from '@cityofzion/bs-ethereum'
 import type { IBSNeoX } from '@cityofzion/bs-neox'
 import type { IBSSolana } from '@cityofzion/bs-solana'
@@ -9,7 +8,6 @@ import type { IBSBitcoin } from '@cityofzion/bs-bitcoin'
 
 export type TBSService =
   | IBSNeo3
-  | IBSNeoLegacy
   | IBSEthereum<'ethereum'>
   | IBSEthereum<'polygon'>
   | IBSEthereum<'base'>

@@ -28,7 +28,6 @@
     "@cityofzion/bs-ethereum": "workspace:*",
     "@cityofzion/bs-neo3": "workspace:*",
     "@cityofzion/bs-neox": "workspace:*",
-    "@cityofzion/bs-neo-legacy": "workspace:*",
     "@cityofzion/bs-solana": "workspace:*",
     "@cityofzion/bs-stellar": "workspace:*",
     "uuid": "^11.1.0"
