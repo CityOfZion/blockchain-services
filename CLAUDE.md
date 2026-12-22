@@ -49,7 +49,6 @@ Test files live in `src/__tests__/*.spec.ts`. Vitest runs with a 60-second timeo
 | `blockchain-service` | Core interfaces, types, helpers — the contract all chains implement |
 | `bs-ethereum` | EVM-compatible chains |
 | `bs-neo3` | NEO 3 blockchain |
-| `bs-neo-legacy` | NEO 2 (legacy) blockchain |
 | `bs-neox` | Neo X blockchain |
 | `bs-solana` | Solana |
 | `bs-stellar` | Stellar |

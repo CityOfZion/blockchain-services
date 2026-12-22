@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "Remove Neo Legacy blockchain",
+      "type": "none",
+      "packageName": "@cityofzion/blockchain-service"
+    }
+  ],
+  "packageName": "@cityofzion/blockchain-service",
+  "email": "thais@coz.io"
+}

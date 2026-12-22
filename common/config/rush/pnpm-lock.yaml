@@ -246,9 +246,6 @@ importers:
       '@cityofzion/bs-ethereum':
         specifier: workspace:*
         version: link:../bs-ethereum
-      '@cityofzion/bs-neo-legacy':
-        specifier: workspace:*
-        version: link:../bs-neo-legacy
       '@cityofzion/bs-neo3':
         specifier: workspace:*
         version: link:../bs-neo3
@@ -295,49 +292,6 @@ importers:
       typed-emitter:
         specifier: ~2.1.0
         version: 2.1.0
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: 4.1.12
-        version: 4.1.12(@types/node@25.6.2)
-
-  ../../packages/bs-neo-legacy:
-    dependencies:
-      '@cityofzion/blockchain-service':
-        specifier: workspace:*
-        version: link:../blockchain-service
-      '@cityofzion/dora-ts':
-        specifier: 0.6.2
-        version: 0.6.2
-      '@cityofzion/neon-api':
-        specifier: 4.9.0
-        version: 4.9.0(@cityofzion/neon-core@4.9.0)
-      '@cityofzion/neon-core':
-        specifier: 4.9.0
-        version: 4.9.0
-      axios:
-        specifier: 1.20.0
-        version: 1.20.0
-    devDependencies:
-      '@ledgerhq/hw-transport':
-        specifier: 6.35.1
-        version: 6.35.1
-      '@ledgerhq/hw-transport-node-hid':
-        specifier: ~6.33.1
-        version: 6.33.5
-      '@types/node':
-        specifier: ~25.6.0
-        version: 25.6.2
-      date-fns:
-        specifier: ~4.1.0
-        version: 4.1.0
-      dotenv:
-        specifier: ~17.4.2
-        version: 17.4.2
-      eslint:
-        specifier: ~10.3.0
-        version: 10.3.0
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -558,18 +512,10 @@ packages:
   '@cityofzion/dora-ts@0.6.2':
     resolution: {integrity: sha512-CMmA2kaQthBr1KwnHwe48OiKBDYAEi5OeeNhEwsgMQj4b2ziSZe5Z7Wacz7Y2Pxybqj4CHYlVOrwBaOVKUid2A==}
 
-  '@cityofzion/neon-api@4.9.0':
-    resolution: {integrity: sha512-8eN3N3sGgd4L7qFaFATKr94kA/65626eo6hB7fHL+S8OGCVCrrl3tfh8GAOv50vLxd2YyoDu9pBY/0NPKY8tsQ==}
-    peerDependencies:
-      '@cityofzion/neon-core': ^4.0.0
-
   '@cityofzion/neon-api@5.9.0':
     resolution: {integrity: sha512-QizN/AdopPEA3SZ+tDTtNMuBT1cg05J5dPnjY8vcQt7aDZH83eqjmfuhB18OLqKSCkNFnxtY2sixD5GS6gTxEQ==}
     peerDependencies:
       '@cityofzion/neon-core': ^5.6.0
-
-  '@cityofzion/neon-core@4.9.0':
-    resolution: {integrity: sha512-z4UgEIjAS9E2QP6HSTzri02DFY++nYmfzbspi1818mvnTst6Lf8bDNYYxG/686wdYN2dEF3RuccMXraw2Bm31g==}
 
   '@cityofzion/neon-core@5.9.0':
     resolution: {integrity: sha512-xARY0IyvnAIqpuOK1W1sqFZhBsCd62GqlDZiYiw8eRRGlXV+AKBdSCTfITgWY1slwH6PHILIJDLIaTZ2eSMmVw==}
@@ -1376,26 +1322,14 @@ packages:
   '@types/bip38@3.1.2':
     resolution: {integrity: sha512-KF5aiS7DUJs2llJJeg1O1Io129PETszfUfDQotJ4VPBXzytpIUmb7n2MHWEdFYRHs2LYoaRivP/aJbTlF56J+Q==}
 
-  '@types/bn.js@5.1.0':
-    resolution: {integrity: sha512-QSSVYj7pYFN49kW77o2s9xTCwZ8F2xLbjLLSEVh8D2F4JUhZtPAGOFLTD+ffqksBx/u4cE/KImFjyhqCjn/LIA==}
-
   '@types/bn.js@5.2.0':
     resolution: {integrity: sha512-DLbJ1BPqxvQhIGbeu8VbUC1DiAiahHtAYvA0ZEAa4P31F7IaArc8z3C3BRQdWX4mtLQuABG4yzp76ZrS02Ui1Q==}
-
-  '@types/bs58@4.0.1':
-    resolution: {integrity: sha512-yfAgiWgVLjFCmRv8zAcOIHywYATEwiTVccTLnRp6UxTNavT55M9d/uhK3T03St/+8/z/wW+CRjGKUNmEqoHHCA==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
-  '@types/crypto-js@4.0.1':
-    resolution: {integrity: sha512-6+OPzqhKX/cx5xh+yO8Cqg3u3alrkhoxhE5ZOdSEv0DOzJ13lwJ6laqGU0Kv6+XDMFmlnGId04LtY22PsFLQUw==}
-
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
-
-  '@types/elliptic@6.4.12':
-    resolution: {integrity: sha512-gP1KsqoouLJGH6IJa28x7PXb3cRqh83X8HCLezd2dF+XcAIMKYv53KV+9Zn6QA561E120uOqZBQ+Jy/cl+fviw==}
 
   '@types/elliptic@6.4.18':
     resolution: {integrity: sha512-UseG6H5vjRiNpQvrhy4VF/JXdA3V/Fp5amvveaL+fs28BZ6xIKJBPnUPRlEaZpysD9MbpfaLi8lbl7PGUAkpWw==}
@@ -1417,9 +1351,6 @@ packages:
 
   '@types/lodash@4.17.24':
     resolution: {integrity: sha512-gIW7lQLZbue7lRSWEFql49QJJWThrTFFeIMJdp3eH4tKoxm1OvEPg02rm4wCCSHS0cL3/Fizimb35b7k8atwsQ==}
-
-  '@types/node@15.0.3':
-    resolution: {integrity: sha512-/WbxFeBU+0F79z9RdEOXH4CsDga+ibi5M8uEYr91u3CkT/pdWcV8MCook+4wDPnZBexRdwWS+PiVZ2xJviAzcQ==}
 
   '@types/node@22.7.5':
     resolution: {integrity: sha512-jML7s2NAzMWc//QSJ1a3prpk78cOPchGvXJsC3C6R6PSMoooztvRVQEz89gmBTBY1SPMaqo5teB4uNHPdetShQ==}
@@ -1625,9 +1556,6 @@ packages:
   bignumber.js@11.1.5:
     resolution: {integrity: sha512-6WmzCNtUnfKpbozq+hOgWaZMMzORmYBwF1xZScyoIX3QRYWeKTtxxwDOW5tIz7C9BdjkIYHGTcelCLkXg0mndw==}
 
-  bignumber.js@7.2.1:
-    resolution: {integrity: sha512-S4XzBk5sMB+Rcb/LNcpzXr57VRTxgAvaAEDAl1AwRx27j00hT84O6OkteE7u8UB3NuaaygCRrEpqox4uDOrbdQ==}
-
   bignumber.js@9.3.1:
     resolution: {integrity: sha512-Ko0uX15oIUS7wJ3Rb30Fs6SkVbLmPBAKdlm7q9+ak9bbIeFf0MwuBsQV6z7+X768/cHsfg+WlysDWJcmthjsjQ==}
 
@@ -1675,9 +1603,6 @@ packages:
 
   bn.js@4.12.5:
     resolution: {integrity: sha512-3aRg6/JxfffFD+OlOjOFR3Vo79l39ooBTFucxx+MT3dhCtzn3EmiUPQo+6/OZuI2jbXi3YKgmiTFBgChQMwIRQ==}
-
-  bn.js@5.2.0:
-    resolution: {integrity: sha512-D7iWRBvnZE8ecXiLj/9wbxH7Tk79fAh8IHaTNq1RWRixsS02W+5qS+iE9yq6RYl0asXx5tw0bLhmT5pIfbSquw==}
 
   bn.js@5.2.3:
     resolution: {integrity: sha512-EAcmnPkxpntVL+DS7bO1zhcZNvCkxqtkd0ZY53h06GNQ3DEkkGZ/gKgmDv6DdZQGj9BgfSPKtJJ7Dp1GPP8f7w==}
@@ -1808,9 +1733,6 @@ packages:
   crypto-browserify@3.12.1:
     resolution: {integrity: sha512-r4ESw/IlusD17lgQi1O20Fa3qNnsckR126TdUuBgAu7GBYSIPvdNyONd3Zrxh0xCwA4+6w/TDArBPsMvhur+KQ==}
     engines: {node: '>= 0.10'}
-
-  crypto-js@4.0.0:
-    resolution: {integrity: sha512-bzHZN8Pn+gS7DQA6n+iUmBfl0hO5DJq++QP3U6uTucDtk/0iGpXd/Gg7CGR0p8tJhofJyaKoWBuJI4eAO00BBg==}
 
   crypto-js@4.2.0:
     resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
@@ -2177,11 +2099,6 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  isomorphic-ws@4.0.1:
-    resolution: {integrity: sha512-BhBvN2MBpWTaSHdWRb/bwdZJ1WaehQ2L1KngkCkfLUGF0mAWAT1sQUQacEmQ0jXkFw/czDXPNQSL5u2/Krsz1w==}
-    peerDependencies:
-      ws: '*'
-
   isows@1.0.7:
     resolution: {integrity: sha512-I1fSfDCZL5P0v33sVqeTDSpcstAg/N+wF5HS033mogOVIp4B+oHC7oOCsA3axAbBSGTJ8QubbNmnIRN/h8U7hg==}
     peerDependencies:
@@ -2305,10 +2222,6 @@ packages:
 
   loglevel-plugin-prefix@0.8.4:
     resolution: {integrity: sha512-WpG9CcFAOjz/FtNht+QJeGpvVl/cdR6P0z6OcXSkr8wFJOsV2GRj2j10JLfjuA4aYkcKCNIEqRGCyTife9R8/g==}
-
-  loglevel@1.7.1:
-    resolution: {integrity: sha512-Hesni4s5UkWkwCGJMQGAh71PaLUmKFM60dHvq0zi/vDhhrzuk+4GgNbTXJ12YYQJn6ZKBDNIjYcuQGKudvqrIw==}
-    engines: {node: '>= 0.6.0'}
 
   loglevel@1.9.2:
     resolution: {integrity: sha512-HgMmCqIJSAKqo68l0rS2AanEWfkxaZ5wNiEFb5ggm08lDs9Xl2KxBlX3PTcaD2chBM1gXAYf491/M2Rv8Jwayg==}
@@ -2621,9 +2534,6 @@ packages:
   secp256k1@3.8.1:
     resolution: {integrity: sha512-tArjQw2P0RTdY7QmkNehgp6TVvQXq6ulIhxv8gaH6YubKG/wxxAoNKcbuXjDhybbc+b2Ihc7e0xxiGN744UIiQ==}
     engines: {node: '>=4.0.0'}
-
-  secure-random@1.1.2:
-    resolution: {integrity: sha512-H2bdSKERKdBV1SwoqYm6C0y+9EA94v6SUBOWO8kDndc4NoUih7Dv6Tsgma7zO1lv27wIvjlD0ZpMQk7um5dheQ==}
 
   semver@7.7.3:
     resolution: {integrity: sha512-SdsKMrI9TdgjdweUSR9MweHA4EJ8YxHn8DFaDisvhVlUOe4BF1tLD7GAj0lIqWVl+dPb/rExr0Btby5loQm20Q==}
@@ -2997,27 +2907,12 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
-  wif@2.0.6:
-    resolution: {integrity: sha512-HIanZn1zmduSF+BQhkE+YXIbEiH0xPr1012QbFEGB0xsKqJii0/SqJjyn8dFv6y36kOznMgMB+LGcbZTJ1xACQ==}
-
   wif@5.0.0:
     resolution: {integrity: sha512-iFzrC/9ne740qFbNjTZ2FciSRJlHIXoxqk/Y5EnE08QOXu1WjJyCCswwDTYbohAOEnlCtLaAAQBhyaLRFh2hMA==}
 
   word-wrap@1.2.5:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
-
-  ws@7.4.5:
-    resolution: {integrity: sha512-xzyu3hFvomRfXKH8vOFMU3OguG6oOvhXMo3xsGy3xWExqaM2dxBbVxuD99O7m3ZUFMvvscsZDqxfgMaRr/Nr1g==}
-    engines: {node: '>=8.3.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: ^5.0.2
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.17.1:
     resolution: {integrity: sha512-6XQFvXTkbfUOZOKKILFG1PDK2NDQs4azKQl26T0YS5CxqWLgXajbPZ+h4gZekJyRqFU8pvnbAbbs/3TgRPy+GQ==}
@@ -3079,44 +2974,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@cityofzion/neon-api@4.9.0(@cityofzion/neon-core@4.9.0)':
-    dependencies:
-      '@cityofzion/neon-core': 4.9.0
-      '@types/node': 15.0.3
-      axios: 1.20.0
-      isomorphic-ws: 4.0.1(ws@7.4.5)
-      ws: 7.4.5
-    transitivePeerDependencies:
-      - bufferutil
-      - debug
-      - supports-color
-      - utf-8-validate
-
   '@cityofzion/neon-api@5.9.0(@cityofzion/neon-core@5.9.0)':
     dependencies:
       '@cityofzion/neon-core': 5.9.0
-
-  '@cityofzion/neon-core@4.9.0':
-    dependencies:
-      '@types/bn.js': 5.1.0
-      '@types/bs58': 4.0.1
-      '@types/crypto-js': 4.0.1
-      '@types/elliptic': 6.4.12
-      axios: 1.20.0
-      bignumber.js: 7.2.1
-      bn.js: 5.2.0
-      bs58: 4.0.1
-      bs58check: 2.1.2
-      crypto-js: 4.0.0
-      elliptic: 6.6.1(patch_hash=460a5bd4de77e9e4005626d286352674c63e96b5405bb441f755cfec2187a43b)
-      loglevel: 1.7.1
-      loglevel-plugin-prefix: 0.8.4
-      scrypt-js: 3.0.1
-      secure-random: 1.1.2
-      wif: 2.0.6
-    transitivePeerDependencies:
-      - debug
-      - supports-color
 
   '@cityofzion/neon-core@5.9.0':
     dependencies:
@@ -4212,30 +4072,16 @@ snapshots:
     dependencies:
       '@types/node': 25.6.2
 
-  '@types/bn.js@5.1.0':
-    dependencies:
-      '@types/node': 25.6.2
-
   '@types/bn.js@5.2.0':
     dependencies:
       '@types/node': 25.6.2
-
-  '@types/bs58@4.0.1':
-    dependencies:
-      base-x: 3.0.11
 
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
 
-  '@types/crypto-js@4.0.1': {}
-
   '@types/deep-eql@4.0.2': {}
-
-  '@types/elliptic@6.4.12':
-    dependencies:
-      '@types/bn.js': 5.1.0
 
   '@types/elliptic@6.4.18':
     dependencies:
@@ -4256,8 +4102,6 @@ snapshots:
       '@types/lodash': 4.17.24
 
   '@types/lodash@4.17.24': {}
-
-  '@types/node@15.0.3': {}
 
   '@types/node@22.7.5':
     dependencies:
@@ -4566,8 +4410,6 @@ snapshots:
 
   bignumber.js@11.1.5: {}
 
-  bignumber.js@7.2.1: {}
-
   bignumber.js@9.3.1: {}
 
   bindings@1.5.0:
@@ -4645,8 +4487,6 @@ snapshots:
   blakejs@1.2.1: {}
 
   bn.js@4.12.5: {}
-
-  bn.js@5.2.0: {}
 
   bn.js@5.2.3: {}
 
@@ -4835,8 +4675,6 @@ snapshots:
       public-encrypt: 4.0.3
       randombytes: 2.1.0
       randomfill: 1.0.4
-
-  crypto-js@4.0.0: {}
 
   crypto-js@4.2.0: {}
 
@@ -5228,10 +5066,6 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-ws@4.0.1(ws@7.4.5):
-    dependencies:
-      ws: 7.4.5
-
   isows@1.0.7(ws@8.18.3):
     dependencies:
       ws: 8.18.3
@@ -5325,8 +5159,6 @@ snapshots:
   lodash@4.18.1: {}
 
   loglevel-plugin-prefix@0.8.4: {}
-
-  loglevel@1.7.1: {}
 
   loglevel@1.9.2: {}
 
@@ -5667,8 +5499,6 @@ snapshots:
       nan: 2.28.0
       safe-buffer: 5.2.1
 
-  secure-random@1.1.2: {}
-
   semver@7.7.3: {}
 
   semver@7.8.5: {}
@@ -5944,17 +5774,11 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  wif@2.0.6:
-    dependencies:
-      bs58check: 2.1.2
-
   wif@5.0.0:
     dependencies:
       bs58check: 4.0.0
 
   word-wrap@1.2.5: {}
-
-  ws@7.4.5: {}
 
   ws@8.17.1: {}
 

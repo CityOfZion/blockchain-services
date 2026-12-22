@@ -26,12 +26,6 @@
       "versionPolicyName": "lockstep-all"
     },
     {
-      "packageName": "@cityofzion/bs-neo-legacy",
-      "projectFolder": "packages/bs-neo-legacy",
-      "shouldPublish": true,
-      "versionPolicyName": "lockstep-all"
-    },
-    {
       "packageName": "@cityofzion/blockchain-service",
       "projectFolder": "packages/blockchain-service",
       "shouldPublish": true,
