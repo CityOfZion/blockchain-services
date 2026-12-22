@@ -2,8 +2,8 @@
   "name": "@cityofzion/bs-solana",
   "version": "3.1.25",
   "repository": "https://github.com/CityOfZion/blockchain-services",
-  "license": "MIT",
-  "author": "Coz",
+  "license": "GPL-3.0-only",
+  "author": "COZ",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -25,7 +25,7 @@
     "@solana-program/system": "0.12.0",
     "@solana-program/token": "0.13.0",
     "@solana/kit": "~6.8.0",
-    "axios": "1.20.0",
+    "axios": "1.23.0",
     "date-fns": "~4.1.0",
     "zod": "~4.4.3"
   },

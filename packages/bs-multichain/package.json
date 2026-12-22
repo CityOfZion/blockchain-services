@@ -3,7 +3,7 @@
   "version": "3.1.25",
   "repository": "https://github.com/CityOfZion/blockchain-services",
   "license": "GPL-3.0-only",
-  "author": "Coz",
+  "author": "COZ",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -19,17 +19,17 @@
   },
   "dependencies": {
     "@cityofzion/blockchain-service": "workspace:*",
-    "@walletconnect/utils": "~2.23.9",
-    "@walletconnect/jsonrpc-utils": "~1.0.8",
-    "axios": "1.20.0",
-    "@reduxjs/toolkit": "~2.6.1",
-    "fast-deep-equal": "~3.1.3",
     "@cityofzion/bs-bitcoin": "workspace:*",
     "@cityofzion/bs-ethereum": "workspace:*",
     "@cityofzion/bs-neo3": "workspace:*",
     "@cityofzion/bs-neox": "workspace:*",
     "@cityofzion/bs-solana": "workspace:*",
     "@cityofzion/bs-stellar": "workspace:*",
+    "@reduxjs/toolkit": "~2.6.1",
+    "@walletconnect/utils": "~2.23.9",
+    "@walletconnect/jsonrpc-utils": "~1.0.8",
+    "axios": "1.23.0",
+    "fast-deep-equal": "~3.1.3",
     "uuid": "^11.1.0"
   },
   "devDependencies": {

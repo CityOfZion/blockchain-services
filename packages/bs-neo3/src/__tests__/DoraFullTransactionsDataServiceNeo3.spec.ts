@@ -4,7 +4,6 @@ import {
   type TGetFullTransactionsByAddressParams,
   type TTransactionDefaultNftEvent,
 } from '@cityofzion/blockchain-service'
-import { isLeapYear } from 'date-fns'
 import { BSNeo3 } from '../BSNeo3'
 import { DoraFullTransactionsDataServiceNeo3 } from '../services/full-transactions-data/DoraFullTransactionsDataServiceNeo3'
 import { BSNeo3Constants } from '../constants/BSNeo3Constants'
@@ -44,8 +43,7 @@ describe('DoraFullTransactionsDataServiceNeo3', () => {
     dateTo = new Date()
 
     dateFrom.setFullYear(dateFrom.getFullYear() - 1)
-
-    if (isLeapYear(dateFrom)) dateFrom.setDate(dateFrom.getDate() + 1)
+    dateFrom.setDate(dateFrom.getDate() + 1)
 
     params = { address, dateTo: dateTo.toJSON(), dateFrom: dateFrom.toJSON() }
 
