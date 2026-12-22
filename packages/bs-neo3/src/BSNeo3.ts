@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSKeychainHelper,
   BSUtilsHelper,
   type IBlockchainDataService,
@@ -166,9 +167,9 @@ export class BSNeo3 implements IBSNeo3 {
     signingCallback: api.SigningFunction
   }> {
     const { wallet, api } = BSNeo3NeonJsSingletonHelper.getInstance()
-    const neonJsAccount = new wallet.Account(account.key)
+    const neonJsAccount = new wallet.Account(BSAccountHelper.getKey(account))
 
-    if (account.isHardware) {
+    if (account.type === 'hardware') {
       if (!this.ledgerService.getLedgerTransport) {
         throw new BSError(
           'You must provide a getLedgerTransport function to use Ledger',
@@ -223,21 +224,6 @@ export class BSNeo3 implements IBSNeo3 {
     const { address, WIF } = new wallet.Account(key)
 
     return { address, key: WIF, type: 'wif', bipPath, blockchain: this.name }
-  }
-
-  async generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<TBSNeo3Name>> {
-    const { wallet } = BSNeo3NeonJsSingletonHelper.getInstance()
-
-    if (!wallet.isPublicKey(publicKey)) throw new BSError('Invalid public key', 'INVALID_PUBLIC_KEY')
-
-    const account = new wallet.Account(publicKey)
-
-    return {
-      address: account.address,
-      key: account.publicKey,
-      type: 'publicKey',
-      blockchain: this.name,
-    }
   }
 
   async generateAccountFromKey(key: string): Promise<TBSAccount<TBSNeo3Name>> {

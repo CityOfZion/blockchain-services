@@ -223,7 +223,7 @@ describe('WalletConnectServiceSolana', () => {
       method: 'solana_signAllTransactions',
     })
 
-    const keyPair = await solanaKit.createKeyPairFromBytes(solanaKit.getBase58Encoder().encode(account.key))
+    const keyPair = await solanaKit.createKeyPairFromBytes(solanaKit.getBase58Encoder().encode(account.key!))
     const signedCloneTransaction = await solanaKit.partiallySignTransaction([keyPair], compiledTransaction)
 
     expect(result.transactions[0]).toEqual(solanaKit.getBase64EncodedWireTransaction(signedCloneTransaction))

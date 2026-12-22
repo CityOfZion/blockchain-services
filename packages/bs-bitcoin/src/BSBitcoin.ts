@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSError,
   BSKeychainHelper,
   BSUtilsHelper,
@@ -134,7 +135,7 @@ export class BSBitcoin implements IBSBitcoin {
   }
 
   async _signTransaction({ psbt, account, signInputs }: TSignTransactionParams) {
-    if (account.isHardware) {
+    if (account.type === 'hardware') {
       const transport = await this._getLedgerTransport(account)
 
       await this.ledgerService.signTransaction({ psbt, account, transport, signInputs })
@@ -142,7 +143,7 @@ export class BSBitcoin implements IBSBitcoin {
       return
     }
 
-    const keyPair = this._getKeyPair(account.key)
+    const keyPair = this._getKeyPair(BSAccountHelper.getKey(account))
     const defaultSighashTypes = [bitcoinjs.Transaction.SIGHASH_ALL]
 
     if (signInputs && signInputs.length > 0) {
@@ -477,19 +478,6 @@ export class BSBitcoin implements IBSBitcoin {
     }
   }
 
-  async generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<TBSBitcoinName>> {
-    if (!this.validateAddress(publicKey)) {
-      throw new BSError('Invalid public key', 'INVALID_PUBLIC_KEY')
-    }
-
-    return {
-      address: publicKey,
-      key: publicKey,
-      type: 'publicKey',
-      blockchain: this.name,
-    }
-  }
-
   async generateAccountFromKey(key: string): Promise<TBSAccount<TBSBitcoinName>> {
     const keyPair = this._getKeyPair(key)
 
@@ -580,11 +568,14 @@ export class BSBitcoin implements IBSBitcoin {
   async transfer(params: TTransferParams<TBSBitcoinName>): Promise<TTransactionUtxo<TBSBitcoinName>[]> {
     const { selectedUtxos, feeBn, changeBn } = await this.#getTransferData(params)
     const { senderAccount, intents, memo } = params
-    const { address, isHardware } = senderAccount
+    const { address, type } = senderAccount
+    const isHardware = type === 'hardware'
     const psbt = new bitcoinjs.Psbt({ network: this._bitcoinjsNetwork })
     const isP2PKHAddress = this._isP2PKHAddress(address)
     const isP2SHAddress = this._isP2SHAddress(address)
-    const keyPair: ECPairInterface | undefined = isP2SHAddress ? this._getKeyPair(senderAccount.key) : undefined
+    const keyPair: ECPairInterface | undefined = isP2SHAddress
+      ? this._getKeyPair(BSAccountHelper.getKey(senderAccount))
+      : undefined
 
     let redeemScript: Uint8Array<ArrayBufferLike> | undefined
 

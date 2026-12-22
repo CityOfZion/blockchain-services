@@ -68,10 +68,8 @@ export class LedgerServiceBitcoin implements ILedgerService<TBSBitcoinName> {
 
     return {
       address: bitcoinAddress,
-      key: bitcoinAddress,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
-      isHardware: true,
       blockchain: this.#service.name,
     }
   }

@@ -33,10 +33,8 @@ describe.skip('LedgerServiceBitcoin', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, index),
-          isHardware: true,
           blockchain: 'bitcoin',
         })
       )
@@ -56,10 +54,8 @@ describe.skip('LedgerServiceBitcoin', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, index),
-          isHardware: true,
           blockchain: 'bitcoin',
         })
       )
@@ -71,10 +67,8 @@ describe.skip('LedgerServiceBitcoin', () => {
 
     expect(account).toEqual({
       address: expect.any(String),
-      key: expect.any(String),
-      type: 'publicKey',
+      type: 'hardware',
       bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, 0),
-      isHardware: true,
       blockchain: 'bitcoin',
     })
   })
@@ -100,10 +94,8 @@ describe.skip('LedgerServiceBitcoin', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, index),
-          isHardware: true,
           blockchain: 'bitcoin',
         })
       )
@@ -126,10 +118,8 @@ describe.skip('LedgerServiceBitcoin', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, index),
-          isHardware: true,
           blockchain: 'bitcoin',
         })
       )
@@ -144,10 +134,8 @@ describe.skip('LedgerServiceBitcoin', () => {
 
     expect(account).toEqual({
       address: expect.any(String),
-      key: expect.any(String),
-      type: 'publicKey',
+      type: 'hardware',
       bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, 0),
-      isHardware: true,
       blockchain: 'bitcoin',
     })
   })

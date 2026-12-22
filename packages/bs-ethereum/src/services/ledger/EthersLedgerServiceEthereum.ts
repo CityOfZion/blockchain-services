@@ -197,19 +197,15 @@ export class EthersLedgerServiceEthereum<N extends string> implements ILedgerSer
     const ledgerApp = new LedgerEthereumApp(transport)
     const bipPath = BSKeychainHelper.getBipPath(this.#blockchainService.bipDerivationPath, index)
 
-    const { publicKey, address } = await BSUtilsHelper.retry(() => ledgerApp.getAddress(bipPath), {
+    const { address } = await BSUtilsHelper.retry(() => ledgerApp.getAddress(bipPath), {
       shouldRetry: EthersLedgerSigner.shouldRetry,
     })
 
-    const publicKeyWithPrefix = ensure0x(publicKey)
-
     return {
       address,
-      key: publicKeyWithPrefix,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
       blockchain: this.#blockchainService.name,
-      isHardware: true,
     }
   }
 

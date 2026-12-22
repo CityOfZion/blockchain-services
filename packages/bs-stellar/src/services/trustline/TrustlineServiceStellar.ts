@@ -55,7 +55,7 @@ export class TrustlineServiceStellar {
 
     const builtTransaction = new stellarSDK.TransactionBuilder(sourceAccount, {
       fee: fee.toString(),
-      networkPassphrase: BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.#service.network.id],
+      networkPassphrase: this.#service._getNetworkPassphrase(),
     })
       .addOperation(stellarSDK.Operation.changeTrust({ asset, limit: formattedLimit }))
       .setTimeout(30)

@@ -28,8 +28,7 @@ describe.skip('Web3LedgerServiceSolana', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsSolana.bipDerivationPath, index),
         })
       )
@@ -42,8 +41,7 @@ describe.skip('Web3LedgerServiceSolana', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsSolana.bipDerivationPath, 0),
       })
     )

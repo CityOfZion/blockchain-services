@@ -48,11 +48,9 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
 
     return {
       address,
-      key: publicKey,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
       blockchain: this.#service.name,
-      isHardware: true,
     }
   }
 
@@ -86,7 +84,7 @@ export class NeonJsLedgerServiceNeoLegacy implements ILedgerService<TBSNeoLegacy
 
         const { wallet, tx } = BSNeoLegacyNeonJsSingletonHelper.getInstance()
 
-        const neonJsAccount = new wallet.Account(account.key)
+        const neonJsAccount = new wallet.Account(account.address)
 
         const witnessScriptHash = wallet.getScriptHashFromPublicKey(publicKey)
 

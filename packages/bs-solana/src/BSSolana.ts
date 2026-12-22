@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSUtilsHelper,
   BSKeychainHelper,
   BSError,
@@ -69,7 +70,7 @@ export class BSSolana implements IBSSolana {
     transaction: solanaKit.Transaction,
     senderAccount: TBSAccount<TBSSolanaName>
   ): Promise<solanaKit.Base64EncodedWireTransaction> {
-    if (senderAccount.isHardware) {
+    if (senderAccount.type === 'hardware') {
       if (!this.ledgerService.getLedgerTransport) {
         throw new BSError('You must provide getLedgerTransport function to use Ledger', 'NO_GET_LEGER_TRANSPORT')
       }
@@ -83,7 +84,9 @@ export class BSSolana implements IBSSolana {
       return await this.ledgerService.signTransaction(transport, transaction, senderAccount)
     }
 
-    const keypair = await solanaKit.createKeyPairFromBytes(solanaKit.getBase58Encoder().encode(senderAccount.key))
+    const keypair = await solanaKit.createKeyPairFromBytes(
+      solanaKit.getBase58Encoder().encode(BSAccountHelper.getKey(senderAccount))
+    )
     const signedTransaction = await solanaKit.partiallySignTransaction([keypair], transaction)
 
     return solanaKit.getBase64EncodedWireTransaction(signedTransaction)
@@ -277,15 +280,6 @@ export class BSSolana implements IBSSolana {
       address: signer.address,
       key,
       type: 'privateKey',
-      blockchain: this.name,
-    }
-  }
-
-  async generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<TBSSolanaName>> {
-    return {
-      address: publicKey,
-      key: publicKey,
-      type: 'publicKey',
       blockchain: this.name,
     }
   }

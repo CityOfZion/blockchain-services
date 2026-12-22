@@ -70,7 +70,7 @@ describe('BSEthereum', () => {
     const account = await bsEthereum.generateAccountFromMnemonic(wallet.mnemonic!.phrase, 0)
 
     expect(bsEthereum.validateAddress(account.address)).toBeTruthy()
-    expect(bsEthereum.validateKey(account.key)).toBeTruthy()
+    expect(bsEthereum.validateKey(account.key!)).toBeTruthy()
   })
 
   it('Should be able to generate an account from wif', async () => {

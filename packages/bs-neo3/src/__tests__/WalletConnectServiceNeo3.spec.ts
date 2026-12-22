@@ -643,7 +643,7 @@ describe('WalletConnectServiceNeo3', () => {
   it('Should return isLedger true for hardware account', async () => {
     const hardwareAccount: TBSAccount<TBSNeo3Name> = {
       ...account,
-      isHardware: true,
+      type: 'hardware',
     }
 
     const result = await walletConnectService.handlers.getWalletInfo.process({

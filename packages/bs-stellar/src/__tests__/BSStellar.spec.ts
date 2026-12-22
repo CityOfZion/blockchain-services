@@ -45,6 +45,7 @@ describe('BSStellar', () => {
     const anotherInvalidAddress = '0x0000000000000000000000000000000000000000'
 
     expect(bsStellar.validateAddress(validAddress)).toBeTruthy()
+    expect(bsStellar.validateAddress(stellarSDK.StrKey.encodeContract(Buffer.alloc(32)))).toBeTruthy()
     expect(bsStellar.validateAddress(invalidAddress)).toBeFalsy()
     expect(bsStellar.validateAddress(anotherInvalidAddress)).toBeFalsy()
   })
@@ -196,7 +197,7 @@ describe('BSStellar', () => {
     const receiverAccount = await bsStellar._ensureAccountOnChain(receiverKeypair.publicKey())
     const setMemoRequiredTransaction = new stellarSDK.TransactionBuilder(receiverAccount, {
       fee: stellarSDK.BASE_FEE,
-      networkPassphrase: BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[bsStellar.network.id],
+      networkPassphrase: bsStellar._getNetworkPassphrase(),
     })
       .addOperation(stellarSDK.Operation.manageData({ name: 'config.memo_required', value: '1' }))
       .setTimeout(30)

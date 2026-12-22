@@ -24,8 +24,7 @@ describe.skip('NeonDappKitLedgerServiceNeo3', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsNeo3.bipDerivationPath, index),
         })
       )
@@ -45,8 +44,7 @@ describe.skip('NeonDappKitLedgerServiceNeo3', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsNeo3.bipDerivationPath, index),
         })
       )
@@ -59,8 +57,7 @@ describe.skip('NeonDappKitLedgerServiceNeo3', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsNeo3.bipDerivationPath, 0),
       })
     )

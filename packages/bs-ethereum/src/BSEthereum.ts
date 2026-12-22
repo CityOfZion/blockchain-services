@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSBigHumanAmount,
   BSBigNumber,
   BSBigUnitAmount,
@@ -24,7 +25,7 @@ import {
 import * as ethersBytes from '@ethersproject/bytes'
 import * as ethersJsonWallets from '@ethersproject/json-wallets'
 import axios from 'axios'
-import { computeAddress, ethers, isAddress, JsonRpcProvider, type Signer, type TransactionRequest } from 'ethers'
+import { ethers, isAddress, JsonRpcProvider, type Signer, type TransactionRequest } from 'ethers'
 import { BSEthereumConstants } from './constants/BSEthereumConstants'
 import { BSEthereumHelper } from './helpers/BSEthereumHelper'
 import { MoralisBDSEthereum } from './services/blockchain-data/MoralisBDSEthereum'
@@ -83,7 +84,7 @@ export class BSEthereum<
   async _getSigner(account: TBSAccount<N>): Promise<Signer> {
     const provider = new JsonRpcProvider(this.network.url)
 
-    if (account.isHardware) {
+    if (account.type === 'hardware') {
       if (!this.ledgerService.getLedgerTransport)
         throw new BSError(
           'You must provide getLedgerTransport function to use Ledger',
@@ -99,7 +100,7 @@ export class BSEthereum<
       return this.ledgerService.getSigner(ledgerTransport, account.bipPath, provider)
     }
 
-    return new ethers.Wallet(account.key, provider)
+    return new ethers.Wallet(BSAccountHelper.getKey(account), provider)
   }
 
   async _buildTransferParams(intent: TTransferIntent) {
@@ -233,17 +234,6 @@ export class BSEthereum<
       address: wallet.address,
       key,
       type: 'privateKey',
-      blockchain: this.name,
-    }
-  }
-
-  async generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<N>> {
-    const address = computeAddress(publicKey)
-
-    return {
-      address,
-      key: publicKey,
-      type: 'publicKey',
       blockchain: this.name,
     }
   }

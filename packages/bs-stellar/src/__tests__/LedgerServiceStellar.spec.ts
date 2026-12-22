@@ -27,8 +27,7 @@ describe.skip('LedgerServiceStellar', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsStellar.bipDerivationPath, index),
         })
       )
@@ -41,8 +40,7 @@ describe.skip('LedgerServiceStellar', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsStellar.bipDerivationPath, 0),
       })
     )
@@ -55,7 +53,7 @@ describe.skip('LedgerServiceStellar', () => {
 
     const transaction = new stellarSDK.TransactionBuilder(sourceAccount, {
       fee: '100',
-      networkPassphrase: BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[bsStellar.network.id],
+      networkPassphrase: bsStellar._getNetworkPassphrase(),
     })
 
     transaction.addOperation(

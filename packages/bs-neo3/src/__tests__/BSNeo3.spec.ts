@@ -66,13 +66,13 @@ describe('BSNeo3', () => {
     const account = await bsNeo3.generateAccountFromMnemonic(mnemonic, 0)
 
     expect(bsNeo3.validateAddress(account.address)).toBeTruthy()
-    expect(bsNeo3.validateKey(account.key)).toBeTruthy()
+    expect(bsNeo3.validateKey(account.key!)).toBeTruthy()
   })
 
   it('Should be able to generate an account from wif', async () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await bsNeo3.generateAccountFromMnemonic(mnemonic, 0)
-    const accountFromWif = await bsNeo3.generateAccountFromKey(account.key)
+    const accountFromWif = await bsNeo3.generateAccountFromKey(account.key!)
 
     expect(account).toEqual(expect.objectContaining(accountFromWif))
   })
@@ -81,7 +81,7 @@ describe('BSNeo3', () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await bsNeo3.generateAccountFromMnemonic(mnemonic, 0)
     const password = 'TestPassword'
-    const encryptedKey = await bsNeo3.encrypt(account.key, password)
+    const encryptedKey = await bsNeo3.encrypt(account.key!, password)
     const decryptedAccount = await bsNeo3.decrypt(encryptedKey, password)
 
     expect(account).toEqual(expect.objectContaining(decryptedAccount))
@@ -91,7 +91,7 @@ describe('BSNeo3', () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await bsNeo3.generateAccountFromMnemonic(mnemonic, 0)
     const password = 'TestPassword'
-    const encryptedKey = await bsNeo3.encrypt(account.key, password)
+    const encryptedKey = await bsNeo3.encrypt(account.key!, password)
 
     expect(encryptedKey).toEqual(expect.any(String))
   })

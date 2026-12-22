@@ -55,10 +55,8 @@ export class Web3LedgerServiceSolana implements ILedgerService<TBSSolanaName> {
 
     return {
       address,
-      key: address,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
-      isHardware: true,
       blockchain: this.#service.name,
     }
   }

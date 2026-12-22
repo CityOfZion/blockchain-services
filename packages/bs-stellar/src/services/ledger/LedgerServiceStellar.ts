@@ -57,10 +57,8 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
 
     return {
       address: publicKey,
-      key: publicKey,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
-      isHardware: true,
       blockchain: this.#service.name,
     }
   }
@@ -82,7 +80,7 @@ export class LedgerServiceStellar implements ILedgerService<TBSStellarName> {
 
       const { signature } = await ledgerApp.signTransaction(
         BSKeychainHelper.removeMasterKeyFromBipPath(account.bipPath),
-        signatureBase
+        Buffer.from(signatureBase)
       )
 
       this.emitter?.emit('getSignatureEnd')

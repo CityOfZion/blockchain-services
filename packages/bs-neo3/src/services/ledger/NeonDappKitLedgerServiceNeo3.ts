@@ -71,11 +71,9 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
     return {
       address,
-      key: publicKey,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
       blockchain: this.#service.name,
-      isHardware: true,
     }
   }
 
@@ -109,13 +107,13 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
         const { wallet } = BSNeo3NeonJsSingletonHelper.getInstance()
 
-        const neonJsAccount = new wallet.Account(account.key)
+        const accountScriptHash = wallet.getScriptHashFromAddress(account.address)
 
         const witnessScriptHash = wallet.getScriptHashFromVerificationScript(
           transaction.witnesses[witnessIndex].verificationScript.toString()
         )
 
-        if (neonJsAccount.scriptHash !== witnessScriptHash) {
+        if (accountScriptHash !== witnessScriptHash) {
           throw new BSError('Invalid witness script hash', 'INVALID_WITNESS_SCRIPT_HASH')
         }
 

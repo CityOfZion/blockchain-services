@@ -125,8 +125,7 @@ describe.skip('EthersLedgerServiceEthereum', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsEthereum.bipDerivationPath, index),
         })
       )
@@ -147,8 +146,7 @@ describe.skip('EthersLedgerServiceEthereum', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsEthereum.bipDerivationPath, index),
         })
       )
@@ -161,8 +159,7 @@ describe.skip('EthersLedgerServiceEthereum', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsEthereum.bipDerivationPath, 0),
       })
     )

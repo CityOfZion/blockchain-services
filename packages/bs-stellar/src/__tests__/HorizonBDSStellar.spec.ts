@@ -2,6 +2,9 @@ import { BSUtilsHelper } from '@cityofzion/blockchain-service'
 import { HorizonBDSStellar } from '../services/blockchain-data/HorizonBDSStellar'
 import { BSStellar } from '../BSStellar'
 import { BSStellarConstants } from '../constants/BSStellarConstants'
+import * as stellarSDK from '@stellar/stellar-sdk'
+
+const contractAddress = 'CC7EFEBA3K2UC32NY2BY2NS3LIFQDYMMSWD4PMHFAKZ3GUQTIFWDRKH3'
 
 let horizonBDSStellar: HorizonBDSStellar
 
@@ -161,5 +164,28 @@ describe('HorizonBDSStellar', () => {
   it('Should be able to get block height', async () => {
     const blockHeight = await horizonBDSStellar.getBlockHeight()
     expect(blockHeight).toBeGreaterThan(0)
+  })
+
+  it('Should return a zero XLM balance for a contract address with no balance entry', async () => {
+    const address = stellarSDK.StrKey.encodeContract(stellarSDK.Keypair.random().rawPublicKey())
+
+    expect(await horizonBDSStellar.getBalance(address)).toEqual([
+      { token: BSStellarConstants.NATIVE_TOKEN, amount: '0' },
+    ])
+  })
+
+  it('Should get the XLM balance of a contract address', async () => {
+    const balances = await horizonBDSStellar.getBalance(contractAddress)
+
+    expect(balances).toEqual([
+      { token: BSStellarConstants.NATIVE_TOKEN, amount: expect.stringMatching(/^\d+(\.\d+)?$/) },
+    ])
+    expect(Number(balances[0].amount)).toBeGreaterThan(0)
+  })
+
+  it('Should throw when getting the transactions of a contract address', async () => {
+    await expect(horizonBDSStellar.getTransactionsByAddress({ address: contractAddress })).rejects.toMatchObject({
+      code: 'METHOD_NOT_SUPPORTED',
+    })
   })
 })
