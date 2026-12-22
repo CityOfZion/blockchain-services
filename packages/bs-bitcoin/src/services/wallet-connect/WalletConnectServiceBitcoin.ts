@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSBigUnitAmount,
   BSError,
   BSUtilsHelper,
@@ -129,8 +130,8 @@ export class WalletConnectServiceBitcoin implements IWalletConnectService<
 
       let publicKey: string | undefined
 
-      if (!args.account.isHardware) {
-        const keyPair = this.#service._getKeyPair(args.account.key)
+      if (args.account.type !== 'hardware') {
+        const keyPair = this.#service._getKeyPair(BSAccountHelper.getKey(args.account))
         publicKey = Buffer.from(keyPair.publicKey).toString('hex')
       }
 
@@ -195,7 +196,7 @@ export class WalletConnectServiceBitcoin implements IWalletConnectService<
 
       const signingAddress = address || args.account.address
 
-      if (args.account.isHardware) {
+      if (args.account.type === 'hardware') {
         const transport = await this.#service._getLedgerTransport(args.account)
         const response = await this.#service.ledgerService.signMessage({ message, account: args.account, transport })
 
@@ -210,7 +211,7 @@ export class WalletConnectServiceBitcoin implements IWalletConnectService<
         segwitType = 'p2sh(p2wpkh)'
       }
 
-      const keyPair = this.#service._getKeyPair(args.account.key)
+      const keyPair = this.#service._getKeyPair(BSAccountHelper.getKey(args.account))
 
       const messageBuffer = Buffer.from(message, BSUtilsHelper.isBase64(message) ? 'base64' : 'utf8')
       const messageHash = bitcoinjsMessage.magicHash(messageBuffer)

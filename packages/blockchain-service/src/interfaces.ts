@@ -6,11 +6,11 @@ import type { BSError } from './error'
 export type TUntilIndexRecord<N extends string> = Partial<Record<N, Record<string, number>>>
 
 export type TBSAccount<N extends string> = {
-  key: string
-  type: 'wif' | 'privateKey' | 'publicKey'
+  // Signing material: the secret for wif/privateKey, the passkey credential id for smart. Hardware accounts have none
+  key?: string
+  type: 'wif' | 'privateKey' | 'hardware' | 'smart'
   address: string
   bipPath?: string
-  isHardware?: boolean
   blockchain: N
 }
 
@@ -368,7 +368,6 @@ export interface IBSWithExplorer {
 // Ledger
 export interface IBSWithLedger<N extends string> {
   ledgerService: ILedgerService<N>
-  generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<N>>
 }
 
 export type TLedgerServiceEmitter = TypedEmitter<{
@@ -383,6 +382,22 @@ export interface ILedgerService<N extends string> {
   getLedgerTransport?: TGetLedgerTransport<N>
   getAccount(transport: Transport, index: number): Promise<TBSAccount<N>>
   getAccounts(transport: Transport, getUntilIndex?: TUntilIndexRecord<N>): Promise<TBSAccount<N>[]>
+}
+
+// Smart account
+export type TSmartAccountCreateAccountParams = {
+  userName: string
+}
+
+export interface ISmartAccountService<N extends string> {
+  /** Creates a passkey and deploys the smart account contract */
+  createAccount(params: TSmartAccountCreateAccountParams): Promise<TBSAccount<N>>
+  /** Asks for a discoverable passkey and derives the smart account address from it */
+  getAccount(): Promise<TBSAccount<N>>
+}
+
+export interface IBSWithSmartAccount<N extends string> {
+  smartAccountService: ISmartAccountService<N>
 }
 
 // Bridge

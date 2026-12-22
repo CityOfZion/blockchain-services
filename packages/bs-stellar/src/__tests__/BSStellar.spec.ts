@@ -45,6 +45,7 @@ describe('BSStellar', () => {
     const anotherInvalidAddress = '0x0000000000000000000000000000000000000000'
 
     expect(bsStellar.validateAddress(validAddress)).toBeTruthy()
+    expect(bsStellar.validateAddress(stellarSDK.StrKey.encodeContract(Buffer.alloc(32)))).toBeTruthy()
     expect(bsStellar.validateAddress(invalidAddress)).toBeFalsy()
     expect(bsStellar.validateAddress(anotherInvalidAddress)).toBeFalsy()
   })

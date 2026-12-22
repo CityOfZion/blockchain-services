@@ -24,8 +24,7 @@ describe.skip('NeonJsLedgerServiceNeoLegacy', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsNeoLegacy.bipDerivationPath, index),
         })
       )
@@ -45,8 +44,7 @@ describe.skip('NeonJsLedgerServiceNeoLegacy', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsNeoLegacy.bipDerivationPath, index),
         })
       )
@@ -59,8 +57,7 @@ describe.skip('NeonJsLedgerServiceNeoLegacy', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsNeoLegacy.bipDerivationPath, 0),
       })
     )

@@ -89,7 +89,7 @@ Services declare optional capabilities via extension interfaces:
 
 | Type | Description |
 |---|---|
-| `TBSAccount<N>` | Account with key, address, BIP44 path, hardware flag |
+| `TBSAccount<N>` | Account with address, optional key, BIP44 path, type (`wif` / `privateKey` / `hardware` / `smart`). Hardware accounts have no key |
 | `TBSToken` | Token metadata (symbol, name, hash, decimals) |
 | `TBSNetwork<A>` | Network config (id, name, url, type) |
 | `TTransaction<N>` | Transaction — default or UTXO view |
