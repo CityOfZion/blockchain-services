@@ -121,9 +121,9 @@ try {
 
 ## Tech Stack
 
-- **Language:** TypeScript 5.x (`strict: true`, `nodenext` modules, `ES2020` target)
-- **Tests:** Vitest (globals enabled, no imports needed)
-- **Linting:** ESLint 9 + typescript-eslint + Prettier
+- **Language:** TypeScript 6 (`strict: true`, `nodenext` modules, `ES2020` target)
+- **Tests:** Vitest 4 (globals enabled, no imports needed)
+- **Linting:** ESLint 10 + typescript-eslint + Prettier
 
 ## ClickUp Tasks
 

@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  axios: 1.20.0
+  axios: 1.23.0
   node-hid: 3.2.0
   '@ledgerhq/hw-transport': 6.35.1
   '@solana-program/system': 0.12.0
@@ -30,8 +30,8 @@ importers:
   ../../packages/blockchain-service:
     dependencies:
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       bignumber.js:
         specifier: ~11.1.1
         version: 11.1.5
@@ -94,8 +94,8 @@ importers:
         specifier: 6.35.1
         version: 6.35.1
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       bip32:
         specifier: ~5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -106,8 +106,8 @@ importers:
         specifier: ~3.1.0
         version: 3.1.0
       bitcoinjs-lib:
-        specifier: ~7.0.1
-        version: 7.0.1(typescript@6.0.3)
+        specifier: 7.0.2
+        version: 7.0.2(typescript@6.0.3)
       bitcoinjs-message:
         specifier: 2.2.0
         version: 2.2.0(patch_hash=f5673546a96c5ad783a1b4526d1b87a9ecd1436444190559c31139477398a379)
@@ -201,8 +201,8 @@ importers:
         specifier: ~7.8.1
         version: 7.8.8(react@19.0.0)
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       ethers:
         specifier: 6.16.0
         version: 6.16.0
@@ -268,8 +268,8 @@ importers:
         specifier: ~2.23.9
         version: 2.23.10(typescript@6.0.3)(zod@4.4.3)
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       fast-deep-equal:
         specifier: ~3.1.3
         version: 3.1.3
@@ -317,8 +317,8 @@ importers:
         specifier: 5.9.0
         version: 5.9.0
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
     devDependencies:
       '@cityofzion/neon-dappkit-types':
         specifier: ~1.0.0
@@ -366,8 +366,8 @@ importers:
         specifier: 0.6.2
         version: 0.6.2
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       ethers:
         specifier: 6.16.0
         version: 6.16.0
@@ -430,8 +430,8 @@ importers:
         specifier: ~6.8.0
         version: 6.8.0(typescript@6.0.3)
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       date-fns:
         specifier: ~4.1.0
         version: 4.1.0
@@ -470,8 +470,8 @@ importers:
         specifier: ~15.0.1
         version: 15.0.1
       axios:
-        specifier: 1.20.0
-        version: 1.20.0
+        specifier: 1.23.0
+        version: 1.23.0
       zod:
         specifier: ~4.4.3
         version: 4.4.3
@@ -1517,8 +1517,8 @@ packages:
     resolution: {integrity: sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==}
     engines: {node: '>= 0.4'}
 
-  axios@1.20.0:
-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
+  axios@1.23.0:
+    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -1566,8 +1566,8 @@ packages:
     resolution: {integrity: sha512-mdFV5+/v0XyNYXjBS6CQPLo9ekCx4gtKZFnJm5PMto7Fs9hTTDpkkzOB7/FtluRI6JbUUAu+snTYfJRgHLZbZQ==}
     engines: {node: '>=8.0.0'}
 
-  bip174@3.0.0:
-    resolution: {integrity: sha512-N3vz3rqikLEu0d6yQL8GTrSkpYb35NQKWMR7Hlza0lOj6ZOlvQ3Xr7N9Y+JPebaCVoEUHdBeBSuLxcHr71r+Lw==}
+  bip174@3.0.1:
+    resolution: {integrity: sha512-avOnOoLOwdjw1MebWKh3bHqWOH558Q9VpqmRKUv2S63vjw0pnX7Y+yRihxIibgP55twhc7+YfC0IAH43IF5FqQ==}
     engines: {node: '>=18.0.0'}
 
   bip32-path@0.4.2:
@@ -1590,8 +1590,8 @@ packages:
     resolution: {integrity: sha512-tlf/r2DGMbF7ky1MgUqXHzypYHakkEnm0SZP23CJKIqNY/5uNAnMbFhMJdhjrL/7anfb/U8+AlpdjPWjPnAalg==}
     engines: {node: '>=8.0.0'}
 
-  bitcoinjs-lib@7.0.1:
-    resolution: {integrity: sha512-vwEmpL5Tpj0I0RBdNkcDMXePoaYSTeKY6mL6/l5esbnTs+jGdPDuLp4NY1hSh6Zk5wSgePygZ4Wx5JJao30Pww==}
+  bitcoinjs-lib@7.0.2:
+    resolution: {integrity: sha512-ugLk9SR+2gvhpNA7kqQL1eVDKyBNo/rbr+df72nrZj4OOdZvQRHDVtyogPGXAU2MLQimLL7EbUdz95QGh6Th5Q==}
     engines: {node: '>=18.0.0'}
 
   bitcoinjs-message@2.2.0:
@@ -1961,8 +1961,8 @@ packages:
   flatted@3.4.2:
     resolution: {integrity: sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==}
 
-  follow-redirects@1.16.0:
-    resolution: {integrity: sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw==}
+  follow-redirects@1.16.3:
+    resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
     engines: {node: '>=4.0'}
     peerDependencies:
       debug: '*'
@@ -2434,10 +2434,6 @@ packages:
     resolution: {integrity: sha512-7PiHtLll5LdnKIMw100I+8xJXR5gW2QwWYkT6iJva0bXitZKa/XMrSbdmg3r2Xnaidz9Qumd0VPaMrZlF9V9sA==}
     engines: {node: '>=0.4.0'}
 
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
-
   public-encrypt@4.0.3:
     resolution: {integrity: sha512-zVpa8oKZSz5bTMTFClc1fQOnyyEzpl5ozpi1B5YcvBrdohMjH2rfsBtyXcuNuwjsDIXmBYlF2N5FlJYhR29t8Q==}
 
@@ -2664,6 +2660,10 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
+  uint8array-tools@0.0.10:
+    resolution: {integrity: sha512-sSbrZqlr04w4p8KKpHw0ME/R4JzQaadum+BWhMlk2M7LrDyXWTfJOco3d1jNMdQNxgk5DDm88R3IWYH0nR+tzQ==}
+    engines: {node: '>=14.0.0'}
+
   uint8array-tools@0.0.8:
     resolution: {integrity: sha512-xS6+s8e0Xbx++5/0L+yyexukU7pz//Yg6IHg3BKhXotg1JcYtgxVcUctQ0HxLByiJzpAkNFawz1Nz5Xadzo82g==}
     engines: {node: '>=14.0.0'}
@@ -2793,8 +2793,8 @@ packages:
   varuint-bitcoin@1.1.2:
     resolution: {integrity: sha512-4EVb+w4rx+YfVM32HQX42AbbT7/1f5zwAYhIujKXKk8NQK+JfRVl3pqT3hjNn/L+RstigmGGKVwHA/P0wgITZw==}
 
-  varuint-bitcoin@2.0.0:
-    resolution: {integrity: sha512-6QZbU/rHO2ZQYpWFDALCDSRsXbAs1VOEmXAxtbtjLtKuMJ/FQ8YbhfxlaiKv5nklci0M6lZtlZyxo9Q+qNnyog==}
+  varuint-bitcoin@2.0.1:
+    resolution: {integrity: sha512-TTl5qSPJ3FzjuTHo0Ex9WUE3jTxnUsQHR38vIDhHApoVstzJK4gE20WqmTWOT5oo7ilvOSNejXt4CJrfDcqm5A==}
 
   viem@2.48.11:
     resolution: {integrity: sha512-+WZ5E0dBS6GtKb+1wEk5DeYRRRW42+pFnXCo67Ydodf42sBwO+hu3wnQy66lc4MKmHz+llPVdbyehYr9oTE2iw==}
@@ -2969,7 +2969,7 @@ snapshots:
 
   '@cityofzion/dora-ts@0.6.2':
     dependencies:
-      axios: 1.20.0
+      axios: 1.23.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -3315,7 +3315,7 @@ snapshots:
       '@ledgerhq/errors': 6.37.0
       '@ledgerhq/logs': 6.17.0
       '@ledgerhq/types-live': 6.113.0(react@19.0.0)
-      axios: 1.20.0
+      axios: 1.23.0
       eip55: 2.1.1
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
@@ -3331,7 +3331,7 @@ snapshots:
       '@ethersproject/constants': 5.8.0
       '@ethersproject/hash': 5.8.0
       '@ledgerhq/live-env': 2.40.0
-      axios: 1.20.0
+      axios: 1.23.0
       crypto-js: 4.2.0
     transitivePeerDependencies:
       - debug
@@ -3363,7 +3363,7 @@ snapshots:
       '@ledgerhq/hw-transport-mocker': 6.34.5
       '@ledgerhq/logs': 6.17.0
       '@ledgerhq/types-live': 6.113.0(react@19.0.0)
-      axios: 1.20.0
+      axios: 1.23.0
       bignumber.js: 9.3.1
       semver: 7.7.3
     transitivePeerDependencies:
@@ -4051,7 +4051,7 @@ snapshots:
   '@stellar/stellar-sdk@15.0.1':
     dependencies:
       '@stellar/stellar-base': 15.0.0
-      axios: 1.20.0
+      axios: 1.23.0
       bignumber.js: 9.3.1
       commander: 14.0.3
       eventsource: 2.0.2
@@ -4376,12 +4376,11 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  axios@1.20.0:
+  axios@1.23.0:
     dependencies:
-      follow-redirects: 1.16.0
+      follow-redirects: 1.16.3
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -4418,10 +4417,10 @@ snapshots:
 
   bip174@2.1.1: {}
 
-  bip174@3.0.0:
+  bip174@3.0.1:
     dependencies:
-      uint8array-tools: 0.0.9
-      varuint-bitcoin: 2.0.0
+      uint8array-tools: 0.0.10
+      varuint-bitcoin: 2.0.1
 
   bip32-path@0.4.2: {}
 
@@ -4463,15 +4462,15 @@ snapshots:
       typeforce: 1.18.0
       varuint-bitcoin: 1.1.2
 
-  bitcoinjs-lib@7.0.1(typescript@6.0.3):
+  bitcoinjs-lib@7.0.2(typescript@6.0.3):
     dependencies:
       '@noble/hashes': 1.8.0
       bech32: 2.0.0
-      bip174: 3.0.0
+      bip174: 3.0.1
       bs58check: 4.0.0
       uint8array-tools: 0.0.9
       valibot: 1.4.2(typescript@6.0.3)
-      varuint-bitcoin: 2.0.0
+      varuint-bitcoin: 2.0.1
     transitivePeerDependencies:
       - typescript
 
@@ -4925,7 +4924,7 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  follow-redirects@1.16.0: {}
+  follow-redirects@1.16.3: {}
 
   for-each@0.3.5:
     dependencies:
@@ -5371,8 +5370,6 @@ snapshots:
 
   progress@2.0.3: {}
 
-  proxy-from-env@2.1.0: {}
-
   public-encrypt@4.0.3:
     dependencies:
       bn.js: 4.12.5
@@ -5616,6 +5613,8 @@ snapshots:
 
   ufo@1.6.4: {}
 
+  uint8array-tools@0.0.10: {}
+
   uint8array-tools@0.0.8: {}
 
   uint8array-tools@0.0.9: {}
@@ -5678,9 +5677,9 @@ snapshots:
     dependencies:
       safe-buffer: 5.2.1
 
-  varuint-bitcoin@2.0.0:
+  varuint-bitcoin@2.0.1:
     dependencies:
-      uint8array-tools: 0.0.8
+      uint8array-tools: 0.0.10
 
   viem@2.48.11(typescript@6.0.3)(zod@4.4.3):
     dependencies:

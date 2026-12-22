@@ -1,4 +1,4 @@
-# Blockchain Service
+# Blockchain Services
 
 ## Description
 Collection of packages responsible for normalizing blockchain operations, allowing to use different blockchain technologies by abstracting the
@@ -109,6 +109,9 @@ rush-pnpm --subspace default patch-commit /ABSOLUTE_PATH/blockchain-services/com
 ## Conventions
 - Protected methods should start with `_` (e.g. `_myMethod`) since `bs-electron` excludes methods prefixed with `_` from the exposed API.
 - Errors should be thrown as `BSError` with a `code` (e.g. `throw new BSError('Invalid address', 'INVALID_ADDRESS')`) instead of `Error`, so consumers can handle them by `error.code` instead of the message. When rethrowing, pass the caught error as the third argument (`sourceError`).
+
+## License
+All packages are licensed under [GPL-3.0-only](LICENSE).
 
 ## Technologies Used
 - **pnpm**
