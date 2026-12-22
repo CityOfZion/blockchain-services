@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSBigHumanAmount,
   BSBigUnitAmount,
   BSError,
@@ -10,13 +11,20 @@ import {
   type ITokenService,
   type TBSAccount,
   type TBSNetwork,
+  type TBSToken,
   type TGetLedgerTransport,
   type TPingNetworkResponse,
   type TTransaction,
   type TTransactionDefault,
   type TTransferParams,
 } from '@cityofzion/blockchain-service'
-import type { IBSStellar, TBSStellarFriendBotResponse, TBSStellarName, TBSStellarNetworkId } from './types'
+import type {
+  IBSStellar,
+  TBSStellarFriendBotResponse,
+  TBSStellarName,
+  TBSStellarNetworkId,
+  TBSStellarSmartAccountOptions,
+} from './types'
 import { BSStellarConstants } from './constants/BSStellarConstants'
 import * as stellarSDK from '@stellar/stellar-sdk'
 import axios from 'axios'
@@ -27,6 +35,7 @@ import { StellarChainESStellar } from './services/explorer/StellarChainESStellar
 import { LedgerServiceStellar } from './services/ledger/LedgerServiceStellar'
 import { WalletConnectServiceStellar } from './services/wallet-connect/WalletConnectServiceStellar'
 import { TrustlineServiceStellar } from './services/trustline/TrustlineServiceStellar'
+import { SmartAccountServiceStellar } from './services/smart-account/SmartAccountServiceStellar'
 
 export class BSStellar implements IBSStellar {
   readonly name = 'stellar'
@@ -53,11 +62,17 @@ export class BSStellar implements IBSStellar {
   ledgerService!: LedgerServiceStellar
   walletConnectService!: WalletConnectServiceStellar
   trustlineService!: TrustlineServiceStellar
+  smartAccountService!: SmartAccountServiceStellar
 
-  constructor(network?: TBSNetwork<TBSStellarNetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSStellarName>) {
+  constructor(
+    network?: TBSNetwork<TBSStellarNetworkId>,
+    getLedgerTransport?: TGetLedgerTransport<TBSStellarName>,
+    smartAccountOptions?: TBSStellarSmartAccountOptions
+  ) {
     this.setNetwork(network || this.defaultNetwork)
 
     this.ledgerService = new LedgerServiceStellar(this, getLedgerTransport)
+    this.smartAccountService = new SmartAccountServiceStellar(this, smartAccountOptions)
   }
 
   async _getFeeEstimate(length: number): Promise<BSBigUnitAmount> {
@@ -80,7 +95,12 @@ export class BSStellar implements IBSStellar {
   }
 
   async _signTransaction(transaction: stellarSDK.Transaction, senderAccount: TBSAccount<TBSStellarName>) {
-    if (senderAccount.isHardware) {
+    // A passkey only signs auth entries: the envelope still needs a relayer, so the result would not be submittable
+    if (senderAccount.type === 'smart') {
+      throw new BSError('Smart accounts cannot sign transactions', 'METHOD_NOT_SUPPORTED')
+    }
+
+    if (senderAccount.type === 'hardware') {
       if (!this.ledgerService.getLedgerTransport) {
         throw new BSError(
           'You must provide getLedgerTransport function to use Ledger',
@@ -97,14 +117,118 @@ export class BSStellar implements IBSStellar {
       return await this.ledgerService.signTransaction(transport, transaction, senderAccount)
     }
 
-    const keypair = stellarSDK.Keypair.fromSecret(senderAccount.key)
+    const keypair = stellarSDK.Keypair.fromSecret(BSAccountHelper.getKey(senderAccount))
 
     transaction.sign(keypair)
 
     return transaction
   }
 
-  async #buildTransferTransaction({ intents, senderAccount, memo }: TTransferParams<TBSStellarName>) {
+  _getTokenContract(tokenHash: string, tokenSymbol: string): string {
+    if (stellarSDK.StrKey.isValidContract(tokenHash)) return tokenHash
+
+    const asset = this.tokenService.isNativeToken(tokenHash)
+      ? stellarSDK.Asset.native()
+      : new stellarSDK.Asset(tokenSymbol, tokenHash)
+
+    return asset.contractId(BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.network.id])
+  }
+
+  async #assertSenderTrustline(senderAccount: TBSAccount<TBSStellarName>, token: TBSToken) {
+    if (this.tokenService.isNativeToken(token.hash)) return
+
+    const hasTrustline = await this.trustlineService.hasTrustline({ address: senderAccount.address, token })
+
+    if (!hasTrustline) {
+      throw new BSError(
+        `Sender account does not have a trustline for token ${token.symbol}. Please create a trustline before sending this token.`,
+        'TRUSTLINE_NOT_FOUND'
+      )
+    }
+  }
+
+  // Classic payments can't move funds from or to a contract, so these transfers call the token contract instead
+  #isContractTransfer({ senderAccount, intents }: TTransferParams<TBSStellarName>) {
+    return (
+      senderAccount.type === 'smart' ||
+      intents.some(({ receiverAddress }) => stellarSDK.StrKey.isValidContract(receiverAddress))
+    )
+  }
+
+  async #buildContractTransferTransaction({ intents, senderAccount, memo }: TTransferParams<TBSStellarName>) {
+    // A Soroban transaction carries a single contract call
+    if (intents.length !== 1) {
+      throw new BSError(
+        'Transfers from smart accounts or to contract addresses only support one transfer per transaction',
+        'MULTI_TRANSFER_NOT_SUPPORTED'
+      )
+    }
+
+    // Soroban transactions can't carry a memo, and the relayer only receives the host function and its auth
+    if (memo) {
+      throw new BSError(
+        'Memo is not supported for transfers from smart accounts or to contract addresses',
+        'MEMO_NOT_SUPPORTED'
+      )
+    }
+
+    const [{ receiverAddress, token, amount }] = intents
+    const isSmartAccount = senderAccount.type === 'smart'
+
+    // A contract can't be a transaction source: the relayer supplies the real source and fee, and discards this envelope.
+    // Contracts also hold token balances directly, so only classic senders need a trustline.
+    let sourceAccount: stellarSDK.Account
+    let fee: string
+
+    if (isSmartAccount) {
+      sourceAccount = new stellarSDK.Account(stellarSDK.contract.NULL_ACCOUNT, '0')
+      fee = stellarSDK.BASE_FEE
+    } else {
+      await this.#assertSenderTrustline(senderAccount, token)
+
+      sourceAccount = await this._ensureAccountOnChain(senderAccount.address)
+
+      const feeBn = await this._getFeeEstimate(1)
+      fee = feeBn.toString()
+    }
+
+    const transaction = new stellarSDK.TransactionBuilder(sourceAccount, {
+      fee,
+      networkPassphrase: BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.network.id],
+    })
+      .addOperation(
+        stellarSDK.Operation.invokeContractFunction({
+          contract: this._getTokenContract(token.hash, token.symbol),
+          function: 'transfer',
+          args: [
+            stellarSDK.nativeToScVal(senderAccount.address, { type: 'address' }),
+            stellarSDK.nativeToScVal(receiverAddress, { type: 'address' }),
+            stellarSDK.nativeToScVal(BigInt(new BSBigHumanAmount(amount, token.decimals).toUnit().toFixed()), {
+              type: 'i128',
+            }),
+          ],
+        })
+      )
+      .setTimeout(30)
+      .build()
+
+    // Smart account auth is simulated when it's signed, once the signer is known
+    if (isSmartAccount) return transaction
+
+    try {
+      // Simulation adds the resource fee and footprint; the sender is the source, so its auth needs no extra signature
+      return await this._sorobanServer.prepareTransaction(transaction)
+    } catch (error) {
+      throw new BSError('Failed to simulate the transfer to the contract address', 'SIMULATION_FAILED', error)
+    }
+  }
+
+  async #buildTransferTransaction(params: TTransferParams<TBSStellarName>) {
+    if (this.#isContractTransfer(params)) {
+      return await this.#buildContractTransferTransaction(params)
+    }
+
+    const { intents, senderAccount, memo } = params
     const sourceAccount = await this._ensureAccountOnChain(senderAccount.address)
     const feeBn = await this._getFeeEstimate(intents.length)
 
@@ -142,17 +266,7 @@ export class BSStellar implements IBSStellar {
           )
         }
 
-        const hasTrustline = await this.trustlineService.hasTrustline({
-          address: senderAccount.address,
-          token: intent.token,
-        })
-
-        if (!hasTrustline) {
-          throw new BSError(
-            `Sender account does not have a trustline for token ${intent.token.symbol}. Please create a trustline before sending this token.`,
-            'TRUSTLINE_NOT_FOUND'
-          )
-        }
+        await this.#assertSenderTrustline(senderAccount, intent.token)
 
         transaction.addOperation(
           stellarSDK.Operation.payment({
@@ -274,23 +388,8 @@ export class BSStellar implements IBSStellar {
     }
   }
 
-  async generateAccountFromPublicKey(publicKey: string): Promise<TBSAccount<TBSStellarName>> {
-    const isPublicKeyValid = this.validateAddress(publicKey)
-
-    if (!isPublicKeyValid) {
-      throw new BSError('Invalid public key', 'INVALID_PUBLIC_KEY')
-    }
-
-    return {
-      address: publicKey,
-      key: publicKey,
-      type: 'publicKey',
-      blockchain: this.name,
-    }
-  }
-
   validateAddress(address: string): boolean {
-    return stellarSDK.StrKey.isValidEd25519PublicKey(address)
+    return stellarSDK.StrKey.isValidEd25519PublicKey(address) || stellarSDK.StrKey.isValidContract(address)
   }
 
   validateKey(key: string): boolean {
@@ -302,14 +401,36 @@ export class BSStellar implements IBSStellar {
   }
 
   async calculateTransferFee(params: TTransferParams<TBSStellarName>): Promise<string> {
+    // The relayer pays smart account fees
+    if (params.senderAccount.type === 'smart') return '0'
+
+    // Contract calls also pay a resource fee, which only simulation knows
+    if (this.#isContractTransfer(params)) {
+      const transaction = await this.#buildContractTransferTransaction(params)
+
+      return new BSBigUnitAmount(transaction.fee, this.feeToken.decimals).toHuman().toFormatted()
+    }
+
     const feeBn = await this._getFeeEstimate(params.intents.length)
 
     return feeBn.toHuman().toFormatted()
   }
 
+  async #sendTransaction(transaction: stellarSDK.Transaction): Promise<string> {
+    const response = await this._sorobanServer.sendTransaction(transaction)
+
+    if (BSStellarConstants.INVALID_TRANSACTION_STATUS.includes(response.status)) {
+      throw new BSError(`Transaction failed: ${response.errorResult?.result}`, 'TRANSACTION_FAILED')
+    }
+
+    return response.hash
+  }
+
   async transfer(params: TTransferParams<TBSStellarName>): Promise<TTransactionDefault<TBSStellarName>[]> {
-    const transaction = await this.#buildTransferTransaction(params)
     const { senderAccount } = params
+    const isSmartAccount = senderAccount.type === 'smart'
+
+    const transaction = await this.#buildTransferTransaction(params)
 
     try {
       await this._horizonServer.checkMemoRequired(transaction)
@@ -321,14 +442,12 @@ export class BSStellar implements IBSStellar {
       throw error
     }
 
-    const signedTransaction = await this._signTransaction(transaction, senderAccount)
-    const response = await this._sorobanServer.sendTransaction(signedTransaction)
+    const txId = isSmartAccount
+      ? await this.smartAccountService._sendTransaction(
+          await this.smartAccountService._signAuthEntries(transaction, senderAccount)
+        )
+      : await this.#sendTransaction(await this._signTransaction(transaction, senderAccount))
 
-    if (BSStellarConstants.INVALID_TRANSACTION_STATUS.includes(response.status)) {
-      throw new BSError(`Transaction failed: ${response.errorResult?.result}`, 'TRANSACTION_FAILED')
-    }
-
-    const txId = response.hash
     const { address } = senderAccount
 
     return [
@@ -338,7 +457,10 @@ export class BSStellar implements IBSStellar {
         blockchain: this.name,
         isPending: true,
         date: new Date().toJSON(),
-        networkFeeAmount: new BSBigUnitAmount(transaction.fee, this.feeToken.decimals).toHuman().toFormatted(),
+        // The relayer pays smart account fees
+        networkFeeAmount: isSmartAccount
+          ? '0'
+          : new BSBigUnitAmount(transaction.fee, this.feeToken.decimals).toHuman().toFormatted(),
         relatedAddress: address,
         memo: params.memo,
         view: 'default',
@@ -366,7 +488,7 @@ export class BSStellar implements IBSStellar {
       throw new BSError(`Failed to fund account: ${response.statusText}`, 'FUNDING_FAILED')
     }
 
-    const transaction = stellarSDK.TransactionBuilder.fromXDR(
+    const transaction = stellarSDK.TransactionBuilder.fromXdr(
       response.data.envelope_xdr,
       BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.network.id]
     )

@@ -7,6 +7,7 @@ import type {
   IBSWithExplorer,
   IBSWithFee,
   IBSWithLedger,
+  IBSWithSmartAccount,
   IBSWithNameService,
   IBSWithNeo3NeoXBridge,
   IBSWithNft,
@@ -53,6 +54,12 @@ export function hasLedger<N extends string, A extends TBSNetworkId>(
   service: IBlockchainService<N, A>
 ): service is IBlockchainService<N, A> & IBSWithLedger<N> {
   return 'ledgerService' in service
+}
+
+export function hasSmartAccount<N extends string, A extends TBSNetworkId>(
+  service: IBlockchainService<N, A>
+): service is IBlockchainService<N, A> & IBSWithSmartAccount<N> {
+  return 'smartAccountService' in service
 }
 
 export function hasNeo3NeoXBridge<N extends string, A extends TBSNetworkId>(

@@ -27,8 +27,7 @@ describe.skip('LedgerServiceStellar', () => {
       accounts.map((_, index) =>
         expect.objectContaining({
           address: expect.any(String),
-          key: expect.any(String),
-          type: 'publicKey',
+          type: 'hardware',
           bipPath: BSKeychainHelper.getBipPath(bsStellar.bipDerivationPath, index),
         })
       )
@@ -41,8 +40,7 @@ describe.skip('LedgerServiceStellar', () => {
     expect(account).toEqual(
       expect.objectContaining({
         address: expect.any(String),
-        key: expect.any(String),
-        type: 'publicKey',
+        type: 'hardware',
         bipPath: BSKeychainHelper.getBipPath(bsStellar.bipDerivationPath, 0),
       })
     )

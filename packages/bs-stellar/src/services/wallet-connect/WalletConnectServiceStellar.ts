@@ -1,9 +1,11 @@
 import {
+  BSAccountHelper,
   IWalletConnectService,
   TWalletConnectServiceRequestMethodParams,
   BSUtilsHelper,
   type TWalletConnectServiceMethodHandler,
   type TWalletConnectServiceHandlers,
+  BSError,
 } from '@cityofzion/blockchain-service'
 import type { IBSStellar, TBSStellarName, TWalletConnectServiceStellarMethod } from '../../types'
 import * as stellarSDK from '@stellar/stellar-sdk'
@@ -67,9 +69,13 @@ export class WalletConnectServiceStellar implements IWalletConnectService<
         BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.#service.network.id]
       )
 
+      if (args.account.type === 'smart') {
+        throw new BSError(`stellar_signXDR is not supported for smart accounts`, 'METHOD_NOT_SUPPORTED')
+      }
+
       const signedTransaction = await this.#service._signTransaction(transaction, args.account)
 
-      const signedXDR = signedTransaction.toXDR()
+      const signedXDR = signedTransaction.toXdr()
 
       return { signedXDR, signerAddress: args.account.address }
     },
@@ -83,6 +89,15 @@ export class WalletConnectServiceStellar implements IWalletConnectService<
         BSStellarConstants.NETWORK_PASSPHRASE_BY_NETWORK_ID[this.#service.network.id]
       )
 
+      if (args.account.type === 'smart') {
+        const { smartAccountService } = this.#service
+        const signedTransaction = await smartAccountService._signAuthEntries(transaction, args.account)
+        const hash = await smartAccountService._sendTransaction(signedTransaction)
+
+        // The relayer answers once the transaction is confirmed, but the status stays PENDING like the classic flow's
+        return { status: 'PENDING', hash }
+      }
+
       const signedTransaction = await this.#service._signTransaction(transaction, args.account)
 
       const response = await this.#service._sorobanServer.sendTransaction(signedTransaction)
@@ -94,7 +109,11 @@ export class WalletConnectServiceStellar implements IWalletConnectService<
   #signMessageHandler: TWalletConnectServiceMethodHandler<TBSStellarName, z.infer<typeof signMessageParamsSchema>> = {
     validate: async params => await signMessageParamsSchema.parseAsync(params),
     process: async args => {
-      const keypair = stellarSDK.Keypair.fromSecret(args.account.key)
+      if (args.account.type === 'smart') {
+        throw new BSError(`stellar_signMessage is not supported for smart accounts`, 'METHOD_NOT_SUPPORTED')
+      }
+
+      const keypair = stellarSDK.Keypair.fromSecret(BSAccountHelper.getKey(args.account))
 
       const prefix = `Stellar Signed Message:\n${args.params.message}`
 
@@ -104,7 +123,7 @@ export class WalletConnectServiceStellar implements IWalletConnectService<
       ])
       const messageHash = stellarSDK.hash(messageBytes)
 
-      const signature = keypair.sign(messageHash).toString('base64')
+      const signature = Buffer.from(keypair.sign(messageHash)).toString('base64')
 
       return {
         signedMessage: signature,
@@ -117,12 +136,16 @@ export class WalletConnectServiceStellar implements IWalletConnectService<
     {
       validate: async params => await signAuthEntryParamsSchema.parseAsync(params),
       process: async args => {
-        const keypair = stellarSDK.Keypair.fromSecret(args.account.key)
+        if (args.account.type === 'smart') {
+          throw new BSError(`stellar_signAuthEntry is not supported for smart accounts`, 'METHOD_NOT_SUPPORTED')
+        }
+
+        const keypair = stellarSDK.Keypair.fromSecret(BSAccountHelper.getKey(args.account))
 
         const entryBytes = Buffer.from(args.params.xdr, 'base64')
         const entryHash = stellarSDK.hash(entryBytes)
 
-        const signature = keypair.sign(entryHash).toString('base64')
+        const signature = Buffer.from(keypair.sign(entryHash)).toString('base64')
 
         return {
           signedAuthEntry: signature,

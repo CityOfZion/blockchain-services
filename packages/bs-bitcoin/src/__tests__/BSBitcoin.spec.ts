@@ -163,8 +163,8 @@ describe('BSBitcoin', () => {
     expect(service.validateAddress(firstAccount.address)).toBe(true)
     expect(service.validateAddress(secondAccount.address)).toBe(true)
 
-    expect(service.validateKey(firstAccount.key)).toBe(true)
-    expect(service.validateKey(secondAccount.key)).toBe(true)
+    expect(service.validateKey(firstAccount.key!)).toBe(true)
+    expect(service.validateKey(secondAccount.key!)).toBe(true)
 
     expect(firstAccount).toEqual(
       expect.objectContaining({
@@ -197,8 +197,8 @@ describe('BSBitcoin', () => {
     expect(service.validateAddress(firstAccount.address)).toBe(true)
     expect(service.validateAddress(secondAccount.address)).toBe(true)
 
-    expect(service.validateKey(firstAccount.key)).toBe(true)
-    expect(service.validateKey(secondAccount.key)).toBe(true)
+    expect(service.validateKey(firstAccount.key!)).toBe(true)
+    expect(service.validateKey(secondAccount.key!)).toBe(true)
 
     expect(firstAccount).toEqual(
       expect.objectContaining({
@@ -216,74 +216,6 @@ describe('BSBitcoin', () => {
         key: expect.any(String),
         type: 'wif',
         bipPath: BSKeychainHelper.getBipPath(service.bipDerivationPath, 1),
-        blockchain: 'bitcoin',
-      })
-    )
-  })
-
-  it('Should be able to generate an account from public key', async () => {
-    const account = await service.generateAccountFromPublicKey(mainnetAddress)
-    const legacyAccount = await service.generateAccountFromPublicKey(mainnetLegacyAddress)
-    const p2shAccount = await service.generateAccountFromPublicKey(mainnetP2SHAddress)
-
-    expect(account).toEqual(
-      expect.objectContaining({
-        address: mainnetAddress,
-        key: expect.any(String),
-        type: 'publicKey',
-        blockchain: 'bitcoin',
-      })
-    )
-
-    expect(legacyAccount).toEqual(
-      expect.objectContaining({
-        address: mainnetLegacyAddress,
-        key: expect.any(String),
-        type: 'publicKey',
-        blockchain: 'bitcoin',
-      })
-    )
-
-    expect(p2shAccount).toEqual(
-      expect.objectContaining({
-        address: mainnetP2SHAddress,
-        key: expect.any(String),
-        type: 'publicKey',
-        blockchain: 'bitcoin',
-      })
-    )
-  })
-
-  it('Should be able to generate an account from public key using Testnet', async () => {
-    service = new BSBitcoin(BSBitcoinConstants.TESTNET_NETWORK)
-
-    const account = await service.generateAccountFromPublicKey(testnetAddress)
-    const legacyAccount = await service.generateAccountFromPublicKey(testnetLegacyAddress)
-    const p2shAccount = await service.generateAccountFromPublicKey(testnetP2SHAddress)
-
-    expect(account).toEqual(
-      expect.objectContaining({
-        address: testnetAddress,
-        key: expect.any(String),
-        type: 'publicKey',
-        blockchain: 'bitcoin',
-      })
-    )
-
-    expect(legacyAccount).toEqual(
-      expect.objectContaining({
-        address: testnetLegacyAddress,
-        key: expect.any(String),
-        type: 'publicKey',
-        blockchain: 'bitcoin',
-      })
-    )
-
-    expect(p2shAccount).toEqual(
-      expect.objectContaining({
-        address: testnetP2SHAddress,
-        key: expect.any(String),
-        type: 'publicKey',
         blockchain: 'bitcoin',
       })
     )
@@ -321,7 +253,7 @@ describe('BSBitcoin', () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await service.generateAccountFromMnemonic(mnemonic, 0)
     const password = 'password'
-    const encryptedKey = await service.encrypt(account.key, password)
+    const encryptedKey = await service.encrypt(account.key!, password)
     const decryptedAccount = await service.decrypt(encryptedKey, password)
 
     expect(account).toEqual(expect.objectContaining(decryptedAccount))
@@ -330,7 +262,7 @@ describe('BSBitcoin', () => {
   it('Should be able to encrypt a key', async () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await service.generateAccountFromMnemonic(mnemonic, 0)
-    const encryptedKey = await service.encrypt(account.key, 'password')
+    const encryptedKey = await service.encrypt(account.key!, 'password')
 
     expect(encryptedKey).toEqual(expect.any(String))
   })
@@ -341,7 +273,7 @@ describe('BSBitcoin', () => {
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await service.generateAccountFromMnemonic(mnemonic, 0)
     const password = 'password'
-    const encryptedKey = await service.encrypt(account.key, password)
+    const encryptedKey = await service.encrypt(account.key!, password)
     const decryptedAccount = await service.decrypt(encryptedKey, password)
 
     expect(account).toEqual(expect.objectContaining(decryptedAccount))
@@ -352,7 +284,7 @@ describe('BSBitcoin', () => {
 
     const mnemonic = BSKeychainHelper.generateMnemonic()
     const account = await service.generateAccountFromMnemonic(mnemonic, 0)
-    const encryptedKey = await service.encrypt(account.key, 'password')
+    const encryptedKey = await service.encrypt(account.key!, 'password')
 
     expect(encryptedKey).toEqual(expect.any(String))
   })

@@ -20,7 +20,7 @@ const buildXDR = (address: string) => {
     .setTimeout(0)
     .addOperation(stellarSDK.Operation.manageData({ name: 'Test', value: address }))
     .build()
-    .toXDR()
+    .toXdr()
 }
 
 describe('WalletConnectServiceStellar', () => {
@@ -94,11 +94,11 @@ describe('WalletConnectServiceStellar', () => {
 
     const signedTx = new stellarSDK.Transaction(signedXDR, stellarSDK.Networks.TESTNET)
     expect(signedTx.signatures).toHaveLength(1)
-    expect(signedTx.signatures[0].signature()).toBeDefined()
+    expect(signedTx.signatures[0].signature).toBeDefined()
 
     const keypair = stellarSDK.Keypair.fromPublicKey(account.address)
     const txHash = signedTx.hash()
-    expect(keypair.verify(txHash, signedTx.signatures[0].signature())).toBe(true)
+    expect(keypair.verify(txHash, signedTx.signatures[0].signature.toBytes())).toBe(true)
   })
 
   it("Shouldn't be able to validate stellar_signAndSubmitXDR with invalid params", async () => {

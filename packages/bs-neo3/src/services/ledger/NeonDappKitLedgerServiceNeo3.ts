@@ -71,11 +71,9 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
     return {
       address,
-      key: publicKey,
-      type: 'publicKey',
+      type: 'hardware',
       bipPath,
       blockchain: this.#service.name,
-      isHardware: true,
     }
   }
 
@@ -109,7 +107,7 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
         const { wallet } = BSNeo3NeonJsSingletonHelper.getInstance()
 
-        const neonJsAccount = new wallet.Account(account.key)
+        const neonJsAccount = new wallet.Account(account.address)
 
         const witnessScriptHash = wallet.getScriptHashFromVerificationScript(
           transaction.witnesses[witnessIndex].verificationScript.toString()

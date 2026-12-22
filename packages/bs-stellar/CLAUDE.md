@@ -27,6 +27,7 @@ src/
 │   ├── exchange/               # DefiLlamaRpcEDSStellar
 │   ├── explorer/               # StellarChainExplorerService
 │   ├── ledger/                 # LedgerServiceStellar
+│   ├── smart/                  # SmartServiceStellar (smart accounts through smart-account-kit)
 │   ├── token/                  # TokenServiceStellar
 │   ├── trustline/              # TrustlineServiceStellar
 │   └── wallet-connect/         # WalletConnectServiceStellar
@@ -37,11 +38,13 @@ src/
 
 ## Architecture
 
-**Key library:** `@stellar/stellar-sdk` v14 — used for all Stellar operations.
+**Key library:** `@stellar/stellar-sdk` v17 — used for all Stellar operations.
 
 **Dual server architecture:** `BSStellar` maintains two server clients:
 - **Soroban RPC server** — smart contract interactions and fee estimation
 - **Horizon server** — REST API for transaction submission and account data
+
+**Contract (`C…`) addresses:** Horizon only indexes classic `G…` accounts. `HorizonBDSStellar` reads a contract's balances from the known SAC tokens' storage (`getLedgerEntries`) and its history from SAC `transfer` events (`getEvents`, limited to the RPC retention window of about 7 days), then loads each transaction from Horizon. Host function transfers are parsed from Horizon's `asset_balance_changes`.
 
 **Trustline service** (`ITrustlineService`) is a Stellar-specific capability not present in other blockchains. It manages asset trustlines required before holding non-native assets.
 

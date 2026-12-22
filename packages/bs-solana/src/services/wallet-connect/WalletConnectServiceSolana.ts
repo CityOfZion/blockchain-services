@@ -1,4 +1,5 @@
 import {
+  BSAccountHelper,
   BSBigUnitAmount,
   BSError,
   type IWalletConnectService,
@@ -95,7 +96,9 @@ export class WalletConnectServiceSolana implements IWalletConnectService<
       }
 
       const messageBytes = solanaKit.getBase58Codec().encode(args.params.message)
-      const keypair = await solanaKit.createKeyPairFromBytes(solanaKit.getBase58Encoder().encode(args.account.key))
+      const keypair = await solanaKit.createKeyPairFromBytes(
+        solanaKit.getBase58Encoder().encode(BSAccountHelper.getKey(args.account))
+      )
       const signatureBuffer = await crypto.subtle.sign('Ed25519', keypair.privateKey, new Uint8Array(messageBytes))
       const signature = solanaKit.getBase58Codec().decode(new Uint8Array(signatureBuffer))
       return { signature }

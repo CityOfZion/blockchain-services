@@ -27,7 +27,7 @@ src/
 ├── __tests__/          # Unit tests for helpers
 ├── constants/          # BSCommonConstants
 ├── helpers/
-│   ├── BSAccountHelper             # Key/account generation (BIP39/BIP44)
+│   ├── BSAccountHelper             # Account predicates; getKey (throws KEY_NOT_FOUND when an account has no key)
 │   ├── BSBigNumberHelper           # Arithmetic with bignumber.js
 │   ├── BSFullTransactionsByAddressHelper
 │   ├── BSKeychainHelper            # Encryption/decryption utilities
@@ -100,13 +100,14 @@ Optional capability interfaces follow the `IBSWith*` naming convention and are c
 | `IBSWithNameService` | `hasNameService` | Domain name resolution |
 | `IBSWithExplorer` | `hasExplorer` | Block explorer URLs |
 | `IBSWithLedger<N>` | `hasLedger` | Ledger hardware wallet |
+| `IBSWithSmartAccount<N>` | `hasSmartAccount` | Passkey smart accounts |
 | `IBSWithNft` | `hasNft` | NFT data |
 | `IBSWithWalletConnect<N>` | `hasWalletConnect` | WalletConnect |
 | `IBSWithFullTransactions<N>` | `hasFullTransactions` | Full tx history |
 
 ### Key types
 
-- `TBSAccount<N>` — address, key, BIP path, type (`'wif'|'privateKey'`), hardware flag
+- `TBSAccount<N>` — address, optional key, BIP path, type (`'wif'|'privateKey'|'hardware'|'smart'`). `key` is the secret for `wif`/`privateKey`, the WebAuthn credential id for `smart`, and absent for `hardware` (Ledger accounts come from `ledgerService.getAccount`). Read it with `BSAccountHelper.getKey` when it's required
 - `TBSToken` — symbol, name, hash, decimals, network, blockchain
 - `TBSNetwork<A>` — id, name, url, type (`'mainnet'|'testnet'|'custom'`)
 - `TTransaction<N>` — union of `TTransactionDefault<N>` and `TTransactionUTXO<N>` (Bitcoin)
