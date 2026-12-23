@@ -2,6 +2,21 @@
   "name": "@cityofzion/bs-neox",
   "entries": [
     {
+      "version": "3.1.26",
+      "tag": "@cityofzion/bs-neox_v3.1.26",
+      "date": "Wed, 23 Dec 2026 22:58:46 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Remove Neo Legacy blockchain"
+          },
+          {
+            "comment": "Update license and libraries"
+          }
+        ]
+      }
+    },
+    {
       "version": "3.1.25",
       "tag": "@cityofzion/bs-neox_v3.1.25",
       "date": "Mon, 30 Nov 2026 15:25:08 GMT",

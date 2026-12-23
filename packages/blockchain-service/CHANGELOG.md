@@ -1,6 +1,14 @@
 # Change Log - @cityofzion/blockchain-service
 
-This log was last generated on Mon, 30 Nov 2026 15:25:08 GMT and should not be manually modified.
+This log was last generated on Wed, 23 Dec 2026 22:58:46 GMT and should not be manually modified.
+
+## 3.1.26
+Wed, 23 Dec 2026 22:58:46 GMT
+
+### Updates
+
+- Remove Neo Legacy blockchain
+- Update license and libraries
 
 ## 3.1.25
 Mon, 30 Nov 2026 15:25:08 GMT
