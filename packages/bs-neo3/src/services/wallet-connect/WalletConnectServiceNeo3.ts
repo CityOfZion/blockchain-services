@@ -278,7 +278,7 @@ export class WalletConnectServiceNeo3 implements IWalletConnectService<TBSNeo3Na
     validate: async () => {},
     process: async args => {
       return {
-        isLedger: args.account.isHardware || false,
+        isHardwareWallet: args.account.isHardwareWallet || false,
       }
     },
   }

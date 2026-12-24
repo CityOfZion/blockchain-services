@@ -45,7 +45,7 @@ src/
 │   ├── exchange-data/          # DefiLlamaMoralisEDSEthereum (token prices)
 │   ├── explorer/               # BlockscoutExplorerService
 │   ├── full-transactions-data/ # MoralisFullTransactionsData
-│   ├── ledger/                 # EthersLedgerService
+│   ├── hardware-wallet/        # EthersHardwareWalletServiceEthereum
 │   ├── nft-data/               # MoralisNftDataService
 │   ├── token/                  # TokenServiceEthereum
 │   └── wallet-connect/         # WalletConnectServiceEthereum
@@ -56,13 +56,13 @@ src/
 
 ## Architecture
 
-`BSEthereum<N, A>` implements `IBSEthereum<N, A>`, which extends `IBlockchainService` plus all capability mixins: `IBSWithEncryption`, `IBSWithFee`, `IBSWithLedger`, `IBSWithNft`, `IBSWithExplorer`, `IBSWithWalletConnect`, `IBSWithFullTransactions`.
+`BSEthereum<N, A>` implements `IBSEthereum<N, A>`, which extends `IBlockchainService` plus all capability mixins: `IBSWithEncryption`, `IBSWithFee`, `IBSWithHardwareWallet`, `IBSWithNft`, `IBSWithExplorer`, `IBSWithWalletConnect`, `IBSWithFullTransactions`.
 
 **Key library:** `ethers` v5 for wallet operations, signing, and contract interactions.
 
 **Data provider:** Moralis is the primary source for blockchain data, NFTs, and full transaction history. Exchange rates come from the `DefiLlamaMoralisEDSEthereum` service, which chains DefiLlama → Moralis (for ERC20 prices). Blockscout is used for the explorer service.
 
-**Hardware wallets:** `@ledgerhq/hw-app-eth` via `EthersLedgerService`.
+**Hardware wallets:** `@ledgerhq/hw-app-eth` via `EthersHardwareWalletServiceEthereum`.
 
 **Signing:** Supports both standard ECDSA and EIP-712 typed data (`TypedDataSigner`).
 

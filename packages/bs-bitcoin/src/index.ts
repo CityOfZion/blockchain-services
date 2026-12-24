@@ -13,7 +13,7 @@ export * from './helpers/BSBitcoinECPairSingletonHelper'
 export * from './services/blockchain-data/TatumBDSBitcoin'
 export * from './services/exchange-data/DefiLlamaMoralisEDSBitcoin'
 export * from './services/explorer/MempoolESBitcoin'
-export * from './services/ledger/LedgerServiceBitcoin'
+export * from './services/hardware-wallet/HardwareWalletServiceBitcoin'
 export * from './services/nft-data/XverseNDSBitcoin'
 export * from './services/token/TokenServiceBitcoin'
 

@@ -1,7 +1,7 @@
 import Transport from '@ledgerhq/hw-transport'
 
 import TransportNodeHid from '@ledgerhq/hw-transport-node-hid'
-import { LedgerServiceStellar } from '../services/ledger/LedgerServiceStellar'
+import { HardwareWalletServiceStellar } from '../services/hardware-wallet/HardwareWalletServiceStellar'
 import { BSStellar } from '../BSStellar'
 import { BSStellarConstants } from '../constants/BSStellarConstants'
 import { BSKeychainHelper } from '@cityofzion/blockchain-service'
@@ -9,18 +9,18 @@ import * as stellarSDK from '@stellar/stellar-sdk'
 
 let bsStellar: BSStellar
 let transport: Transport
-let ledgerService: LedgerServiceStellar
+let hardwareWalletService: HardwareWalletServiceStellar
 const network = BSStellarConstants.TESTNET_NETWORK
 
-describe.skip('LedgerServiceStellar', () => {
+describe.skip('HardwareWalletServiceStellar', () => {
   beforeAll(async () => {
     bsStellar = new BSStellar(network)
     transport = await TransportNodeHid.create()
-    ledgerService = new LedgerServiceStellar(bsStellar, async () => transport)
+    hardwareWalletService = new HardwareWalletServiceStellar(bsStellar, async () => transport)
   })
 
   it('Should be able to get all accounts', async () => {
-    const accounts = await ledgerService.getAccounts(transport)
+    const accounts = await hardwareWalletService.getAccounts(transport)
 
     expect(accounts.length).toBeGreaterThan(1)
     expect(accounts).toEqual(
@@ -36,7 +36,7 @@ describe.skip('LedgerServiceStellar', () => {
   })
 
   it('Should be able to get account', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
+    const account = await hardwareWalletService.getAccount(transport, 0)
 
     expect(account).toEqual(
       expect.objectContaining({
@@ -49,7 +49,7 @@ describe.skip('LedgerServiceStellar', () => {
   })
 
   it('Should be able to sign transaction', async () => {
-    const account = await ledgerService.getAccount(transport, 0)
+    const account = await hardwareWalletService.getAccount(transport, 0)
     const sorobanServer = new stellarSDK.rpc.Server(bsStellar.network.url)
     const sourceAccount = await sorobanServer.getAccount(account.address)
 
@@ -67,7 +67,7 @@ describe.skip('LedgerServiceStellar', () => {
     )
 
     const builtTransaction = transaction.setTimeout(30).build()
-    const signedTransaction = await ledgerService.signTransaction(transport, builtTransaction, account)
+    const signedTransaction = await hardwareWalletService.signTransaction(transport, builtTransaction, account)
 
     expect(signedTransaction).toBeDefined()
     expect(signedTransaction.signatures.length).toBeGreaterThan(0)

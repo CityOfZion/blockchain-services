@@ -2,7 +2,7 @@ import type {
   IBlockchainService,
   IBSWithExplorer,
   IBSWithFee,
-  IBSWithLedger,
+  IBSWithHardwareWallet,
   IBSWithNameService,
   IBSWithNft,
   TBSNetworkId,
@@ -13,7 +13,7 @@ import type {
   TBSAccount,
 } from '@cityofzion/blockchain-service'
 import { TatumBDSBitcoin } from './services/blockchain-data/TatumBDSBitcoin'
-import { LedgerServiceBitcoin } from './services/ledger/LedgerServiceBitcoin'
+import { HardwareWalletServiceBitcoin } from './services/hardware-wallet/HardwareWalletServiceBitcoin'
 import type { ECPairInterface } from 'ecpair'
 import type Transport from '@ledgerhq/hw-transport'
 import * as bitcoinjs from 'bitcoinjs-lib'
@@ -31,11 +31,11 @@ export interface IBSBitcoin
     IBSWithExplorer,
     IBSWithEncryption<TBSBitcoinName>,
     IBSWithNft,
-    IBSWithLedger<TBSBitcoinName>,
+    IBSWithHardwareWallet<TBSBitcoinName>,
     IBSWithWalletConnect<TBSBitcoinName>,
     IBSWithMemo {
   blockchainDataService: TatumBDSBitcoin
-  ledgerService: LedgerServiceBitcoin
+  hardwareWalletService: HardwareWalletServiceBitcoin
   _bitcoinjsNetwork: bitcoinjs.Network
 
   _isP2WPKHAddress(address: string): boolean
@@ -43,7 +43,7 @@ export interface IBSBitcoin
   _isP2PKHAddress(address: string): boolean
   _getKeyPair(key: string): ECPairInterface
   _getBlockHeight(config?: AxiosRequestConfig): Promise<number>
-  _getLedgerTransport(account: TBSAccount<TBSBitcoinName>): Promise<Transport>
+  _getTransport(account: TBSAccount<TBSBitcoinName>): Promise<Transport>
   _signTransaction(params: TSignTransactionParams): Promise<void>
   _broadcastTransaction(transactionHex: string): Promise<string>
 }
@@ -345,25 +345,25 @@ export type TSignTransactionParams = {
   signInputs?: TSignInput[]
 }
 
-export type TLedgerServiceBitcoinSignTransactionParams = {
+export type THardwareWalletServiceBitcoinSignTransactionParams = {
   psbt: bitcoinjs.Psbt
   account: TBSAccount<TBSBitcoinName>
   transport: Transport
   signInputs?: TSignInput[]
 }
 
-export type TLedgerServiceBitcoinSignMessageParams = {
+export type THardwareWalletServiceBitcoinSignMessageParams = {
   message: string
   account: TBSAccount<TBSBitcoinName>
   transport: Transport
 }
 
-export type TLedgerServiceBitcoinSignMessageResponse = {
+export type THardwareWalletServiceBitcoinSignMessageResponse = {
   signature: string
   messageHash: string
 }
 
-export type TLedgerServiceBitcoinGetTransactionHexParams = {
+export type THardwareWalletServiceBitcoinGetTransactionHexParams = {
   hash: Uint8Array<ArrayBufferLike>
   nonWitnessUtxo: Parameters<bitcoinjs.Psbt['addInput']>[0]['nonWitnessUtxo']
 }

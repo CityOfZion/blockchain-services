@@ -9,7 +9,7 @@ import {
   type TBSAccount,
   type TBSNetwork,
   type TBSToken,
-  type TGetLedgerTransport,
+  type THardwareWalletServiceGetTransport,
   type TPingNetworkResponse,
   type TTransferParams,
   type IFullTransactionsDataService,
@@ -24,7 +24,7 @@ import { BSNeo3Helper } from './helpers/BSNeo3Helper'
 import { DoraBDSNeo3 } from './services/blockchain-data/DoraBDSNeo3'
 import { DefiLlamaFlamingoForthewinEDSNeo3 } from './services/exchange-data/DefiLlamaFlamingoForthewinEDSNeo3'
 import { DoraESNeo3 } from './services/explorer/DoraESNeo3'
-import { NeonDappKitLedgerServiceNeo3 } from './services/ledger/NeonDappKitLedgerServiceNeo3'
+import { NeonDappKitHardwareWalletServiceNeo3 } from './services/hardware-wallet/NeonDappKitHardwareWalletServiceNeo3'
 import { GhostMarketNDSNeo3 } from './services/nft-data/GhostMarketNDSNeo3'
 import { BSNeo3Constants } from './constants/BSNeo3Constants'
 import { Neo3NeoXBridgeService } from './services/neo3-neox-bridge/Neo3NeoXBridgeService'
@@ -54,7 +54,7 @@ export class BSNeo3 implements IBSNeo3 {
 
   blockchainDataService!: IBlockchainDataService<TBSNeo3Name>
   nftDataService!: INftDataService
-  ledgerService!: NeonDappKitLedgerServiceNeo3
+  hardwareWalletService!: NeonDappKitHardwareWalletServiceNeo3
   exchangeDataService!: IExchangeDataService
   explorerService!: IExplorerService
   voteService!: VoteServiceNeo3
@@ -64,8 +64,8 @@ export class BSNeo3 implements IBSNeo3 {
   walletConnectService!: WalletConnectServiceNeo3
   fullTransactionsDataService!: IFullTransactionsDataService<TBSNeo3Name>
 
-  constructor(network?: TBSNetwork<TBSNeo3NetworkId>, getLedgerTransport?: TGetLedgerTransport<TBSNeo3Name>) {
-    this.ledgerService = new NeonDappKitLedgerServiceNeo3(this, getLedgerTransport)
+  constructor(network?: TBSNetwork<TBSNeo3NetworkId>, getTransport?: THardwareWalletServiceGetTransport<TBSNeo3Name>) {
+    this.hardwareWalletService = new NeonDappKitHardwareWalletServiceNeo3(this, getTransport)
 
     this.setNetwork(network || this.defaultNetwork)
   }
@@ -168,23 +168,20 @@ export class BSNeo3 implements IBSNeo3 {
     const { wallet, api } = BSNeo3NeonJsSingletonHelper.getInstance()
     const neonJsAccount = new wallet.Account(account.key)
 
-    if (account.isHardware) {
-      if (!this.ledgerService.getLedgerTransport) {
-        throw new BSError(
-          'You must provide a getLedgerTransport function to use Ledger',
-          'GET_LEDGER_TRANSPORT_NOT_FOUND'
-        )
+    if (account.isHardwareWallet) {
+      if (!this.hardwareWalletService.getTransport) {
+        throw new BSError('You must provide a getTransport function to use hardware wallet', 'GET_TRANSPORT_NOT_FOUND')
       }
 
       if (!account.bipPath) {
-        throw new BSError('Account must have BIP path to use Ledger', 'BIP_PATH_NOT_FOUND')
+        throw new BSError('Account must have BIP path to use hardware wallet', 'BIP_PATH_NOT_FOUND')
       }
 
-      const ledgerTransport = await this.ledgerService.getLedgerTransport(account)
+      const hardwareWalletTransport = await this.hardwareWalletService.getTransport(account)
 
       return {
         neonJsAccount,
-        signingCallback: this.ledgerService.getSigningCallback(ledgerTransport, account),
+        signingCallback: this.hardwareWalletService.getSigningCallback(hardwareWalletTransport, account),
       }
     }
 

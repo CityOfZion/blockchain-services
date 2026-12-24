@@ -3,44 +3,45 @@ import {
   generateAccountForBlockchainService,
   BSKeychainHelper,
   type TBSAccount,
-  type TGetLedgerTransport,
-  type ILedgerService,
-  type TLedgerServiceEmitter,
+  type THardwareWalletServiceGetTransport,
+  type IHardwareWalletService,
+  type THardwareWalletServiceEmitter,
   type TUntilIndexRecord,
 } from '@cityofzion/blockchain-service'
 import Transport from '@ledgerhq/hw-transport'
 import EventEmitter from 'events'
 import {
-  ENeonDappKitLedgerServiceNeo3Command,
-  ENeonDappKitLedgerServiceNeo3SecondParameter,
-  ENeonDappKitLedgerServiceNeo3Status,
+  ENeonDappKitHardwareWalletServiceNeo3Command,
+  ENeonDappKitHardwareWalletServiceNeo3SecondParameter,
+  ENeonDappKitHardwareWalletServiceNeo3Status,
   type IBSNeo3,
   type TBSNeo3Name,
 } from '../../types'
 import { api, BSNeo3NeonJsSingletonHelper } from '../../helpers/BSNeo3NeonJsSingletonHelper'
 import { BSNeo3NeonDappKitSingletonHelper } from '../../helpers/BSNeo3NeonDappKitSingletonHelper'
 
-export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name> {
+export class NeonDappKitHardwareWalletServiceNeo3 implements IHardwareWalletService<TBSNeo3Name> {
   readonly #service: IBSNeo3
-  readonly getLedgerTransport?: TGetLedgerTransport<TBSNeo3Name>
+  readonly getTransport?: THardwareWalletServiceGetTransport<TBSNeo3Name>
 
-  emitter: TLedgerServiceEmitter = new EventEmitter() as TLedgerServiceEmitter
+  emitter: THardwareWalletServiceEmitter = new EventEmitter() as THardwareWalletServiceEmitter
 
-  constructor(blockchainService: IBSNeo3, getLedgerTransport?: TGetLedgerTransport<TBSNeo3Name>) {
+  constructor(blockchainService: IBSNeo3, getTransport?: THardwareWalletServiceGetTransport<TBSNeo3Name>) {
     this.#service = blockchainService
-    this.getLedgerTransport = getLedgerTransport
+    this.getTransport = getTransport
   }
 
-  // This verification is necessary because the NEO2 Ledger App also detects NEO3
+  // This verification is necessary because the Neo Legacy Ledger app also detects Neo 3
   async verifyAppName(transport: Transport): Promise<boolean> {
     try {
       const response = await this.#sendChunk(
         transport,
-        ENeonDappKitLedgerServiceNeo3Command.GET_APP_NAME,
+        ENeonDappKitHardwareWalletServiceNeo3Command.GET_APP_NAME,
         0x00,
-        ENeonDappKitLedgerServiceNeo3SecondParameter.LAST_DATA,
+        ENeonDappKitHardwareWalletServiceNeo3SecondParameter.LAST_DATA,
         undefined
       )
+
       const version = response.toString('ascii')
       const appName = version.substring(0, version.length - 2)
 
@@ -55,13 +56,13 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
     const bipPathHex = this.#bipPathToHex(bipPath)
     const isNeoN3App = await this.verifyAppName(transport)
 
-    if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_LEDGER_APP')
+    if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_HARDWARE_WALLET_APP')
 
     const result = await this.#sendChunk(
       transport,
-      ENeonDappKitLedgerServiceNeo3Command.GET_PUBLIC_KEY,
+      ENeonDappKitHardwareWalletServiceNeo3Command.GET_PUBLIC_KEY,
       0x00,
-      ENeonDappKitLedgerServiceNeo3SecondParameter.LAST_DATA,
+      ENeonDappKitHardwareWalletServiceNeo3SecondParameter.LAST_DATA,
       bipPathHex
     )
 
@@ -75,7 +76,7 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
       type: 'publicKey',
       bipPath,
       blockchain: this.#service.name,
-      isHardware: true,
+      isHardwareWallet: true,
     }
   }
 
@@ -99,12 +100,12 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
     return async (transaction, { witnessIndex, network }) => {
       try {
         const isNeoN3App = await this.verifyAppName(transport)
-        if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_LEDGER_APP')
+        if (!isNeoN3App) throw new BSError('App is not NEO N3', 'INVALID_HARDWARE_WALLET_APP')
 
         this.emitter.emit('getSignatureStart')
 
         if (!account.bipPath) {
-          throw new BSError('Account must have BIP path to sign with Ledger', 'BIP_PATH_NOT_FOUND')
+          throw new BSError('Account must have BIP path to sign with hardware wallet', 'BIP_PATH_NOT_FOUND')
         }
 
         const { wallet } = BSNeo3NeonJsSingletonHelper.getInstance()
@@ -124,9 +125,9 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
         // Send the BIP path account as first chunk
         await this.#sendChunk(
           transport,
-          ENeonDappKitLedgerServiceNeo3Command.SIGN,
+          ENeonDappKitHardwareWalletServiceNeo3Command.SIGN,
           0,
-          ENeonDappKitLedgerServiceNeo3SecondParameter.MORE_DATA,
+          ENeonDappKitHardwareWalletServiceNeo3SecondParameter.MORE_DATA,
           bipPathHex
         )
 
@@ -135,9 +136,9 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
         // Send the network magic as second chunk
         await this.#sendChunk(
           transport,
-          ENeonDappKitLedgerServiceNeo3Command.SIGN,
+          ENeonDappKitHardwareWalletServiceNeo3Command.SIGN,
           1,
-          ENeonDappKitLedgerServiceNeo3SecondParameter.MORE_DATA,
+          ENeonDappKitHardwareWalletServiceNeo3SecondParameter.MORE_DATA,
           NeonParser.numToHex(network, 4, true)
         )
 
@@ -152,9 +153,9 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
           const commandIndex = 2 + i
           await this.#sendChunk(
             transport,
-            ENeonDappKitLedgerServiceNeo3Command.SIGN,
+            ENeonDappKitHardwareWalletServiceNeo3Command.SIGN,
             commandIndex,
-            ENeonDappKitLedgerServiceNeo3SecondParameter.MORE_DATA,
+            ENeonDappKitHardwareWalletServiceNeo3SecondParameter.MORE_DATA,
             chunks[i]
           )
         }
@@ -165,14 +166,14 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
         // Send the last chunk signaling that it is the last one and get the signature
         const response = await this.#sendChunk(
           transport,
-          ENeonDappKitLedgerServiceNeo3Command.SIGN,
+          ENeonDappKitHardwareWalletServiceNeo3Command.SIGN,
           lastChunkIndex,
-          ENeonDappKitLedgerServiceNeo3SecondParameter.LAST_DATA,
+          ENeonDappKitHardwareWalletServiceNeo3SecondParameter.LAST_DATA,
           chunks[chunks.length - 1]
         )
 
         if (response.length <= 2) {
-          throw new BSError('Invalid signature returned from Ledger', 'INVALID_LEDGER_SIGNATURE')
+          throw new BSError('Invalid signature returned from hardware wallet', 'INVALID_HARDWARE_WALLET_SIGNATURE')
         }
 
         this.emitter.emit('getSignatureEnd')
@@ -187,13 +188,13 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
 
   #sendChunk(
     transport: Transport,
-    command: ENeonDappKitLedgerServiceNeo3Command,
+    command: ENeonDappKitHardwareWalletServiceNeo3Command,
     commandIndex: number,
-    secondParameter: ENeonDappKitLedgerServiceNeo3SecondParameter,
+    secondParameter: ENeonDappKitHardwareWalletServiceNeo3SecondParameter,
     chunk?: string
   ) {
     return transport.send(0x80, command, commandIndex, secondParameter, chunk ? Buffer.from(chunk, 'hex') : undefined, [
-      ENeonDappKitLedgerServiceNeo3Status.OK,
+      ENeonDappKitHardwareWalletServiceNeo3Status.OK,
     ])
   }
 
@@ -233,14 +234,16 @@ export class NeonDappKitLedgerServiceNeo3 implements ILedgerService<TBSNeo3Name>
     const s = ss.readVarBytes()
 
     // We will need to ensure both integers are 32 bytes long
-    const integers = [r, s].map(i => {
-      if (i.length < 64) {
-        i = '0'.repeat(i.length - 64) + i
+    const integers = [r, s].map(integer => {
+      if (integer.length < 64) {
+        integer = '0'.repeat(integer.length - 64) + integer
       }
-      if (i.length > 64) {
-        i = i.substr(-64)
+
+      if (integer.length > 64) {
+        integer = integer.slice(-64)
       }
-      return i
+
+      return integer
     })
 
     return integers.join('')
